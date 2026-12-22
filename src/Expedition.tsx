@@ -36,7 +36,7 @@ type Props = {
   view: View
   send: (cmd: Cmd) => void
   close: () => void
-  travel?: (zone: number) => void
+  travel: (zone: number) => void
   initialNpc?: number
   gallery?: boolean
   initialArea?: number
@@ -90,12 +90,12 @@ function Region({ me, index: i, go, send }: Detail) {
       <div className="qGo">
         <button disabled={inField} onClick={() => go(i + 1)}>
           <Compass />
-          {inField ? '현재 필드' : a.name}
+          {inField ? '현재 필드' : a.name + ' 길 안내'}
           {!inField && <ArrowUpRight />}
         </button>
         <button disabled={inDepth} onClick={() => go(i + 9)}>
           <Disc3 />
-          {inDepth ? '현재 지하' : a.dungeon}
+          {inDepth ? '현재 지하' : a.dungeon + ' 입구 안내'}
           {!inDepth && <ArrowUpRight />}
         </button>
       </div>
@@ -188,7 +188,7 @@ function Region({ me, index: i, go, send }: Detail) {
   )
 }
 
-function Story({ me, index, send, go }: Detail) {
+function Story({ me, index, send }: Detail) {
   const ep = episodes[index],
     npc = npcs[index],
     decision = me.quests?.decisions[index] ?? 0
@@ -222,12 +222,6 @@ function Story({ me, index, send, go }: Detail) {
             <div className="qStatus">
               {zones[npc.zone]} · {talked ? '대화 완료' : '인물의 이름표를 눌러 대화하세요.'}
             </div>
-            {!talked && me.zone !== npc.zone && (
-              <button className="qClaim" onClick={() => go(npc.zone)}>
-                {zones[npc.zone]} 이동
-                <ArrowUpRight />
-              </button>
-            )}
           </Task>
           <Task done={eligible} icon={<Star />} title={ep.requires}>
             <div className="qStatus">보상 · 붉은 앰풀 3개와 개인 기록</div>
@@ -306,7 +300,6 @@ function Gallery({ me, open }: { me: Self; open: (i: number) => void }) {
 export default function Expedition({
   view,
   send,
-  close,
   travel,
   initialNpc,
   gallery,
@@ -336,16 +329,7 @@ export default function Expedition({
         episodes.findIndex((_, i) => namedReady(me, i)),
       ),
   )
-  const go = (zone: number) => {
-    if (travel) return travel(zone)
-    if (
-      areaIndex(zone) >= 2 &&
-      !window.confirm('이곳은 자유 PvP 지역입니다. 먼저 공격하면 범죄와 현상금이 적용됩니다. 이동할까요?')
-    )
-      return
-    send({ type: 'travel', zone })
-    close()
-  }
+  const go = travel
   const props = { me, send, go }
   const stories = episodes.filter((_, i) => !!me.quests?.decisions[i]).length
   return (

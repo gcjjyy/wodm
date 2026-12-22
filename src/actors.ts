@@ -1318,13 +1318,14 @@ export function animate(
   attacking: boolean,
   dead: boolean,
   walk?: { phase: number; weight: number },
+  running = false,
 ): void {
   const rig = rigs.get(model)
   if (!rig) return
   const { body, parts, type, job = 0 } = rig
-  const t = walk?.phase ?? time * 10.8,
+  const t = walk?.phase ?? time * (running ? 15 : 10.8),
     weight = walk?.weight ?? (moving ? 1 : 0),
-    gait = weight * Math.sin(t) * (walk ? 0.78 : 1),
+    gait = weight * Math.sin(t) * (walk ? 0.78 : running ? 1.32 : 1),
     breath = Math.sin(time * 2.58)
   const swing = attacking ? (1 + Math.sin(time * 15.7)) / 2 : 0
   if (type === -1) {
@@ -1333,7 +1334,11 @@ export function animate(
     const [hips, helm, cape] = parts
     hips.position.y =
       0.962 + weight * (walk ? 0.017 : 0.027) * Math.cos(t * 2) + (1 - weight) * 0.005 * breath
-    hips.rotation.set(0.019 + Math.abs(gait) * 0.048 + 0.117 * swing, 0.056 * gait - 0.453 * swing, 0)
+    hips.rotation.set(
+      0.019 + (running ? 0.16 * weight : 0) + Math.abs(gait) * 0.048 + 0.117 * swing,
+      0.056 * gait - 0.453 * swing,
+      0,
+    )
     helm.rotation.set(-0.045 + 0.027 * breath, -0.14 + Math.sin(time * 0.94) * 0.098, 0)
     cape.rotation.x = 0.035 * Math.sin(time * 2.9) + Math.abs(gait) * 0.059
     for (let k = 0; k < 2; k++) {

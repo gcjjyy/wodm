@@ -14,7 +14,7 @@ import { validQuest } from '../shared/expedition.js'
 import { validSocial } from '../shared/social.js'
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { jobs, npcs, races, trained, zones } from '../shared/catalog.js'
+import { jobs, npcs, races, trained } from '../shared/catalog.js'
 import type { Cmd } from '../shared/protocol.js'
 interface Hero {
   look?: string
@@ -85,8 +85,10 @@ export function validCommand(c: any): c is Cmd {
       )
     case 'move':
       return Number.isFinite(c.x) && Number.isFinite(c.z) && Math.max(Math.abs(c.x), Math.abs(c.z)) <= 350
+    case 'pace':
+      return typeof c.walking === 'boolean'
     case 'travel':
-      return inRange(c.zone, 0, zones.length - 1)
+      return c.zone === 0 || c.zone === 17 || c.zone === 18
     case 'ground':
       return (
         inRange(c.index, 0, 5) &&

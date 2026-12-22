@@ -49,8 +49,8 @@ fs.mkdirSync(dir, { recursive: true })
     await close()
     await button('주민 찾기').first().tap()
     await button(/시간제 노점/, panel).tap()
-    if (await button(/노점으로 걷기/).count()) {
-      await button(/노점으로 걷기/).tap()
+    if (await button(/노점으로 이동/).count()) {
+      await button(/노점으로 이동/).tap()
       await panel.locator('h2').filter({ hasText: '시간제 노점' }).waitFor()
     }
     if (await panel.locator('.campPanel .gold').count()) {

@@ -119,7 +119,7 @@ export const panels: Record<string, Panel> = {
   },
   map: {
     title: '지도',
-    about: '갈 곳을 고르면 걸어가거나 바로 이동합니다',
+    about: '목적지를 고르면 길을 따라 자동으로 달립니다',
     icon: Map,
     group: 'world',
     key: 'M',

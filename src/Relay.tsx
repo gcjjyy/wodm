@@ -68,7 +68,7 @@ export function Relay({ view: v, send, walk }: Controls & { walk: Walk }) {
       </small>
       {!inRelay(b) ? (
         <button className="gold" onClick={() => walk({ ...r, z: r.z + 1.6 })}>
-          유적으로 걸어가기
+          유적으로 자동 이동
         </button>
       ) : (
         <>

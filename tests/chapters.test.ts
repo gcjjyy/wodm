@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { World } from '../server/world.js'
@@ -11,7 +12,7 @@ function seed() {
   for (const id of ['a', 'b']) {
     w.join(id, id.repeat(3), 0, 0)
     w.act(id, { type: 'talk', index: 0 })
-    w.act(id, { type: 'travel', zone: 3 })
+    stage(w, id, 3)
   }
   return w.save()
 }

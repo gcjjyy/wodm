@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { World } from '../server/world'
@@ -22,7 +23,7 @@ test('ordered snapshot stream restores unchanged sections, clearing values, and 
   w.act('a', { type: 'cancel' })
   v = readFrame(v, stream.encode(w.view('a')))
   assert.equal(v.offer, null)
-  w.act('a', { type: 'travel', zone: 1 })
+  stage(w, 'a', 1)
   v = readFrame(undefined, stream.encode(w.view('a')))
   assert.ok(v.mobs.length)
   w.tick(53000)

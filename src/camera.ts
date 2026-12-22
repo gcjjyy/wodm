@@ -111,7 +111,7 @@ export class CameraRig {
         startY = e.clientY
         dragging = false
         button = e.button
-        rotate = button === 2 || e.shiftKey
+        rotate = button === 2
       } else dragging = true
       points.set(e.pointerId, { x: e.clientX, z: e.clientY })
       canvas.setPointerCapture(e.pointerId)

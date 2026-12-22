@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { World } from '../server/world'
@@ -9,7 +10,7 @@ function group() {
   w.join('a', '별하나', 0, 1)
   w.join('b', '별둘', 0, 1)
   w.join('c', '별셋', 0, 1)
-  w.act('c', { type: 'travel', zone: 1 })
+  stage(w, 'c', 1)
   return w
 }
 
@@ -67,7 +68,7 @@ test('joining, returning from travel or replacing a socket never replays earlier
   const w = group()
   w.act('a', { type: 'chat', text: '이전 대화' })
   w.join('d', '별넷', 0, 1)
-  w.act('c', { type: 'travel', zone: 0 })
+  stage(w, 'c', 0)
   w.resetSpeech('b')
   for (const id of ['b', 'c', 'd']) assert.deepEqual(w.view(id).speech, [])
   w.act('d', { type: 'chat', text: '새 대화' })
@@ -78,8 +79,8 @@ test('joining, returning from travel or replacing a socket never replays earlier
     )
   w.leave('d')
   assert.deepEqual(w.view('b').speech, [])
-  w.act('a', { type: 'travel', zone: 1 })
-  w.act('b', { type: 'travel', zone: 1 })
+  stage(w, 'a', 1)
+  stage(w, 'b', 1)
   assert.deepEqual(w.view('b').speech, [])
   w.tick(101000)
   w.act('a', { type: 'chat', text: '정원에서' })

@@ -106,10 +106,10 @@ export function Continent({ view: v, march }: { view: View; march: (zone: number
           : !plan
             ? '목적지를 다시 선택하세요'
             : pin
-              ? '표식까지 걸어가기'
+              ? '표식까지 자동 이동'
               : route.length
-                ? zones[target] + '까지 걸어가기'
-                : '거점으로 걷기'}
+                ? zones[target] + '까지 자동 이동'
+                : '거점으로 이동'}
       </button>
       <Journal b={b} focus={target || b.zone || 1} key={target} />
     </section>

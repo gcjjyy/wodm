@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { World } from '../server/world'
@@ -16,7 +17,7 @@ test('first goal directly talks, hunts and returns to hand in without a map sear
   assert.equal(step().action, 'npc:0')
   w.act('a', { type: 'talk', index: 0 })
   assert.equal(step().action, 'go:1')
-  w.act('a', { type: 'travel', zone: 1 })
+  stage(w, 'a', 1)
   assert.equal(step().action, 'hunt')
   const v = w.view('a')
   v.me.kills = 3
@@ -69,7 +70,7 @@ test('first hunt suggests an available attack with the current binding, never a 
   w.tick(10000)
   w.join('p', '시위', 0, 1)
   w.act('p', { type: 'keys', keys: '973456F' })
-  w.act('p', { type: 'travel', zone: 1 })
+  stage(w, 'p', 1)
   const v = w.view('p')
   assert.match(guide(v).detail, /\[9\].*탐색탄/)
   v.me.target = v.mobs[0].id

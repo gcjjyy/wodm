@@ -238,7 +238,7 @@ export function LocalMap({ view: v, send, act, walk }: Controls & { walk: Walk }
           className="mapPin"
           onClick={() => (pin.zone === z ? walk({ ...pin, name: '파티 합류' }) : act(`go:${pin.zone}`))}
         >
-          ⚑ {pin.by} · {zones[pin.zone]} {pin.zone === z ? '합류 지점으로 걷기' : '지역 이동'} ·{' '}
+          ⚑ {pin.by} · {zones[pin.zone]} {pin.zone === z ? '합류 지점으로 이동' : '지역 이동'} ·{' '}
           {Math.ceil((pin.until - v.now) / 1000)}초
         </button>
       )}
@@ -248,7 +248,7 @@ export function LocalMap({ view: v, send, act, walk }: Controls & { walk: Walk }
             ? dest.name +
               ' · ' +
               Math.ceil(path.reduce((sum, p, i) => sum + distance(i ? path[i - 1] : b, p), 0)) +
-              'm 걷기'
+              'm 이동'
             : '지도의 이동 가능한 곳을 선택하세요'}
         </button>
       )}
@@ -309,7 +309,7 @@ export function Camp({ view: v, act, send, walk }: Controls & { walk: Walk }) {
       )}
       {!atCamp(b) ? (
         <button className="gold" onClick={() => walk({ ...campSite, name: campNames[i], open: 'camp' })}>
-          야영지로 걷기
+          야영지로 이동
         </button>
       ) : (
         <>
@@ -360,7 +360,7 @@ export function Booth({
       {rate.slot !== 0 &&
         (distance(b, booth) > 3 ? (
           <button className="gold" onClick={() => walk({ ...booth, name: '서쪽 노점', open: 'booth' })}>
-            노점으로 걷기
+            노점으로 이동
           </button>
         ) : (
           <button

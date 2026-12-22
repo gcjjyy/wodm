@@ -25,7 +25,7 @@ import { Market } from './market.js'
 import { bootAct } from './boot.js'
 import { questTalk, questVisit, questKill, questAct } from './expedition.js'
 import { blockedShot, walkSpeed } from '../shared/physics.js'
-import { jobs, zones, type Skill } from '../shared/catalog.js'
+import { npcs, jobs, zones, type Skill } from '../shared/catalog.js'
 import type { Cmd, Entity, Point, Speech, Self, View } from '../shared/protocol.js'
 import { approach, bound, bountyPayment, distance } from './simMath.js'
 import {
@@ -107,6 +107,7 @@ const publicPlayer = ({ body: b, redUntil, slowUntil, hasteUntil }: Player): Ent
   redUntil,
   slowUntil,
   hasteUntil,
+  walking: b.walking,
   id: b.id,
   name: b.name,
   job: b.job,
@@ -277,6 +278,7 @@ export class World {
     }
     this.players.set(id, p)
     p.body.ack = 0
+    delete p.body.walking
     this.social.owner(id, owner)
     p.online = true
     this.seasons.join(p, this.now, owner)
@@ -420,6 +422,10 @@ export class World {
     const p = this.players.get(id)
     if (!p?.online || !cmd) return
     const b = p.body
+    if (cmd.type === 'pace') {
+      if (typeof cmd.walking === 'boolean') b.walking = cmd.walking
+      return
+    }
     if (cmd.type === 'keys') {
       if (validKeys(cmd.keys)) b.keys = cmd.keys
       return
@@ -539,9 +545,13 @@ export class World {
         return mailAct(p, cmd)
       case 'quest':
         return questAct(p, cmd)
-      case 'talk':
+      case 'talk': {
+        const npc = npcs[cmd.index]
+        if (!npc || npc.zone !== b.zone || distance(npc, b) > 7)
+          return tell(p, '대화 상대에게 가까이 다가가세요.')
         this.seasons.talk(p, cmd.index, this.now)
         return questTalk(p, cmd.index)
+      }
       case 'drive':
         if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.z)) return
         this.manual(p)
@@ -557,8 +567,13 @@ export class World {
         p.dest =
           land(b.zone) && !this.spar.has(id) ? { x: cmd.x, z: cmd.z } : { x: bound(cmd.x), z: bound(cmd.z) }
         break
-      case 'travel':
+      case 'travel': {
+        const enter =
+          b.zone === 0 && (cmd.zone === 17 || cmd.zone === driveZone) && distance(b, { x: 0, z: 4 }) <= 8
+        const leave = (b.zone === 17 || b.zone === driveZone) && cmd.zone === 0
+        if (!enter && !leave) return tell(p, '지상은 길을 따라 이동하고 던전은 입구를 이용하세요.')
         return this.travel(p, cmd.zone)
+      }
       case 'ground':
         if (
           b.zone >= 1 &&
@@ -704,25 +719,8 @@ export class World {
       if (f.rank === 5) b.badge = titles[b.job]
       return tell(p, jobs[b.job].name + ' 숙련 ' + f.rank + '단계 달성')
     }
-    if (cmd.op === 'express') {
-      if (
-        b.zone ||
-        !cmd.zone ||
-        !((f.visited ?? 0) & (1 << cmd.zone)) ||
-        b.credits < 60 ||
-        Math.max(p.combatUntil + 2000, p.pvpUntil, p.detainedUntil) > this.now
-      )
-        return tell(p, '방문 기록과 60 Cr이 필요합니다. 전투 종료 후 이용하세요.')
-      this.travel(p, cmd.zone)
-      if (b.zone === cmd.zone) {
-        b.credits -= 60
-        b.x = -8
-        b.z = 0
-        tell(p, '급행 전송 · 서쪽 거점 도착 · −60 Cr')
-      }
-      return
-    }
     if (cmd.op === 'road') {
+      if (land(b.zone) && land(cmd.zone)) return tell(p, '지상 표지는 목적지까지 길을 안내합니다.')
       const exit = nearRoad(b, this.ballot.view(this.owners.get(b.id) ?? b.id, this.now).active, this.now)
       if (!exit || exit.zone !== cmd.zone) return tell(p, '통로 표지에서 2.5m 안으로 다가가세요.')
       const from = b.zone
@@ -1319,6 +1317,7 @@ export class World {
           p.slowUntil > this.now,
           !!b.carrying,
           bootBonus(b).speed + gearBonus(b).speed,
+          b.walking,
         ) * growth(b).speed
       const prior = { x: b.x, z: b.z }
       approach(b, point, Math.min(remaining, speed * 0.05), b.zone)
@@ -1327,6 +1326,15 @@ export class World {
       if (edge) {
         const next = { x: b.x, z: b.z }
         Object.assign(b, prior)
+        // A hasted run may cover more than the confirmation radius in one tick.
+        if (edge.warn) {
+          const dx = next.x - prior.x,
+            dz = next.z - prior.z
+          const gap = edge.reach - edge.dx * prior.x - edge.dz * prior.z
+          const t = Math.max(0, Math.min(1, (gap - 0.001) / (dx * edge.dx + dz * edge.dz)))
+          b.x += dx * t
+          b.z += dz * t
+        }
         if (axis || p.dest) return this.crossField(p, edge, next)
         return
       }

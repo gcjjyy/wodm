@@ -35,7 +35,7 @@ test('authoritative motion is limited by ticks, ends on stop, and stale packets 
   w.tick(50050)
   const first = w.view('p').me
   assert.equal(first.ack, 1)
-  assert.ok(Math.abs(Math.hypot(first.x, first.z - 4) - 0.225) < 0.0001)
+  assert.ok(Math.abs(Math.hypot(first.x, first.z - 4) - 0.4) < 0.0001)
   w.act('p', { type: 'stop', seq: 2 })
   w.act('p', input)
   w.tick(50100)
@@ -43,7 +43,7 @@ test('authoritative motion is limited by ticks, ends on stop, and stale packets 
   w.act('p', { ...input, seq: 3 })
   for (let t = 50150; t <= 51500; t += 50) w.tick(t)
   const end = w.view('p').me
-  assert.ok(end.x > 1 && end.x < 3)
+  assert.ok(end.x > 3 && end.x < 4)
   w.tick(51550)
   assert.equal(w.view('p').me.x, end.x)
 })
@@ -68,8 +68,34 @@ test('quick taps between two ticks are visible without gaining extra steps', () 
     w.act('p', { type: 'stop', seq: 2 * i + 2 })
   }
   w.tick(50050)
-  assert.equal(w.view('p').me.x, 0.225)
+  assert.equal(w.view('p').me.x, 0.4)
   w.tick(50100)
-  assert.equal(w.view('p').me.x, 0.225)
+  assert.equal(w.view('p').me.x, 0.4)
   assert.equal(w.view('p').me.intent, undefined)
+})
+
+test('running is default, changing pace preserves a waypoint or drive and reconnect clears Shift', () => {
+  for (const type of ['move', 'drive'] as const) {
+    const w = start(),
+      local = new LocalMotion(),
+      me = () => w.view('p').me
+    local.receive(w.view('p'), 0)
+    w.act('p', local.push({ type, x: type === 'drive' ? 1 : 18, z: type === 'drive' ? 0 : 4 }, 0))
+    let x = 0
+    for (let i = 0; i < 3; i++) {
+      const walking = i === 1
+      if (i) w.act('p', local.push({ type: 'pace', walking }, i * 50))
+      w.tick(50050 + i * 50)
+      x += walking ? 0.225 : 0.4
+      assert.ok(Math.abs(me().x - x) < 1e-7)
+      assert.ok(Math.abs(local.sample(50 + i * 50).x - x) < 1e-7)
+      assert.equal(me().intent?.type, type)
+    }
+    w.act('p', { type: 'pace', walking: true })
+    w.leave('p')
+    w.join('p', '시험', 0, 0)
+    assert.ok(!me().walking)
+  }
+  assert.equal(validCommand({ type: 'pace', walking: 'false' }), false)
+  assert.equal(validCommand({ type: 'pace', walking: true }), true)
 })

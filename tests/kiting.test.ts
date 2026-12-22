@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { validCommand } from '../server/accounts'
@@ -25,6 +26,7 @@ function fixture(range = 6, job = 1, zone = 3) {
   w.join('archer', '명사수', 0, job)
   w.join('foe', '추격자', 0, 0)
   w.tick(now)
+  w.act('archer', { type: 'pace', walking: true })
   const me = () => w.view('archer').me
   const victim = () => w.view('foe').me
   const act = (cmd: Cmd, id = 'archer') => w.act(id, cmd)
@@ -179,10 +181,10 @@ test('manual input cancels automatic approach, release holds position and stop c
 })
 
 test('losing a target to travel or defeat clears attack and skill without canceling movement', () => {
-  const { act, step, me } = fixture(20)
+  const { w, act, step, me } = fixture(20)
   act({ type: 'move', x: 18, z: 20 })
   act(shot)
-  act({ type: 'travel', zone: 0 }, 'foe')
+  stage(w, 'foe', 0)
   step(1000)
   assert.equal(me().target, '')
   assert.equal(me().pendingSkill, undefined)
@@ -269,7 +271,7 @@ test('drive packets cannot extend queued deadlines, and travel clears both manua
   assert.ok(w.view('archer').messages.some((x) => x.includes('사거리 12m')))
   assert.ok(w.view('archer').messages.some((x) => x.includes('대기 시간')))
   act(shot)
-  act({ type: 'travel', zone: 0 })
+  stage(w, 'archer', 0)
   assert.equal(me().target, '')
   assert.equal(me().pendingSkill, undefined)
   assert.equal(me().intent, undefined)

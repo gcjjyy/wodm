@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { calendar, validSeason, stations, type SeasonCmd } from '../shared/season'
@@ -199,7 +200,7 @@ test('3D survey stations, companion and eclipse light leave no geometry after di
   const w = new World()
   w.tick(fri)
   w.join('a', '지도사', 0, 1)
-  w.act('a', { type: 'travel', zone: 1 })
+  stage(w, 'a', 1)
   w.act('a', { type: 'season', op: 'wind' })
   const scene = new Scene(),
     layer = seasonLayer(scene)
@@ -207,7 +208,7 @@ test('3D survey stations, companion and eclipse light leave no geometry after di
   const g = scene.children[0]
   assert(g.children.length === 2 && g.children[0].visible)
   assert(g.children[1].children.length > 0)
-  w.act('a', { type: 'travel', zone: 0 })
+  stage(w, 'a', 0)
   layer.sync(w.view('a'))
   assert.equal(g.children[1].children.length, 0)
   layer.dispose()

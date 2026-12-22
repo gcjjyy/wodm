@@ -27,7 +27,7 @@ import Expedition from './Expedition'
 import Boot from './Boot'
 import Social, { SiegeHUD, CommunityHUD } from './Social'
 import Market from './Market'
-import { isPvP } from '../shared/catalog'
+import { isPvP, isDungeon } from '../shared/catalog'
 import { Disc3, Shirt } from 'lucide-react'
 import { CameraRig } from './camera'
 import { LocalMotion, worldDirection } from './movement'
@@ -102,10 +102,9 @@ export default function Game({ view: v, send: write, quit }: Props) {
     setWalking('')
   }
   function send(c: Cmd) {
-    if (
-      path.current &&
-      ['drive', 'move', 'travel', 'stop', 'attack', 'skill', 'ground', 'release', 'road'].includes(c.type)
-    )
+    if (c.type === 'travel') return requestTravel(c.zone)
+    if (['drive', 'move', 'stop', 'attack', 'skill', 'ground'].includes(c.type)) continuation.current = null
+    if (path.current && ['drive', 'move', 'stop', 'attack', 'skill', 'ground', 'release'].includes(c.type))
       cancelWalk()
     write(motion.push(c, performance.now()))
   }
@@ -116,23 +115,21 @@ export default function Game({ view: v, send: write, quit }: Props) {
     if (!steps.length) return say('다른 목적지를 선택하세요.')
     P('')
     aimAt(undefined)
-    visiting.current = undefined
     setWalking(p.name)
     path.current = { steps, zone: m.zone, until: v.now + 180000, open: p.open }
     stepTo(steps[0])
   }
   const edge = nearEdge(m.zone, m, 4)
   const dangerEdge = edge?.warn && nearEdge(m.zone, m, 0.45) ? edge : undefined
-  function march(goal: number, pin?: Point) {
+  function march(goal: number, pin?: Point, open?: string, label?: string) {
     const plan = itinerary(m.zone, m, goal, pin)
     if (!plan) return say('이동할 수 있는 길이 없습니다.')
     P('')
     aimAt(undefined)
-    visiting.current = undefined
-    setWalking(pin ? '지도 표식' : zones[goal])
-    beginLeg(goal, plan.legs)
+    setWalking(label ?? (pin ? '지도 표식' : zones[goal]))
+    beginLeg(goal, plan.legs, open)
   }
-  function beginLeg(goal: number, legs: NonNullable<ReturnType<typeof itinerary>>['legs']) {
+  function beginLeg(goal: number, legs: NonNullable<ReturnType<typeof itinerary>>['legs'], open?: string) {
     const leg = legs.shift()
     if (!leg || leg.zone !== m.zone) return cancelWalk()
     let remaining = 0
@@ -140,14 +137,14 @@ export default function Game({ view: v, send: write, quit }: Props) {
       const entry = borders[l.zone].find((e) => e.to === (legs[index - 1]?.zone ?? leg.zone))!
       remaining += l.steps.reduce((n, p, i, arr) => n + dist(arr[i - 1] ?? entry, p), 0)
     }
-    path.current = { ...leg, legs, goal, remaining, until: v.now + 240000 }
+    path.current = { ...leg, legs, goal, open, remaining, until: v.now + 240000 }
     stepTo(leg.steps[0])
   }
   useEffect(() => {
     const trip = path.current
     if (!trip) return
     if (m.hp && trip.goal !== undefined && m.zone === trip.next) {
-      return beginLeg(trip.goal, trip.legs ?? [])
+      return beginLeg(trip.goal, trip.legs ?? [], trip.open)
     }
     if (m.zone !== trip.zone || !m.hp || m.field?.practice !== undefined) return cancelWalk()
     if (trip.goal !== undefined && dangerEdge && trip.next === dangerEdge.to) {
@@ -176,27 +173,24 @@ export default function Game({ view: v, send: write, quit }: Props) {
     }
     cancelWalk()
     if (!panel && trip.open) {
+      if (trip.open.startsWith('instance-')) return enterInstance(Number(trip.open.slice(9)))
+      if (trip.open === 'upstairs') return confirmRoad(m.zone - 8)
       if (trip.open.startsWith('npc') || trip.open.startsWith('road-')) choose(trip.open)
       else P(trip.open)
     }
   }, [v.now])
   const crossing = nearRoad(m, v.ballot.active, v.now)
-  const [route, setRoute] = useState<{ zone: number; op: 'road' | 'express' }>()
-  function takeRoad(zone: number) {
-    const r = roads(m.zone, v.ballot.active, v.now).find((x) => x.zone === zone)
-    if (!r) return
-    if (dist(m, r) > 2.5) {
-      walk(r)
-      say(
-        borders[m.zone]?.some((e) => e.to === zone)
-          ? '길을 따라 계속 걸으면 다음 지역에 도착합니다.'
-          : '표지 앞에서 통과 버튼을 누르세요.',
-      )
-      P('')
-      return
-    }
-    setRoute({ zone, op: 'road' })
+  const [route, setRoute] = useState<number>()
+  function confirmRoad(zone: number) {
+    setRoute(zone)
     P('cross')
+  }
+  function takeRoad(zone: number) {
+    if (land(m.zone) && land(zone)) return requestTravel(zone)
+    const gate = roads(m.zone, v.ballot.active, v.now).find((r) => r.zone === zone)
+    if (!gate) return
+    if (dist(m, gate) > 2.5) return walk({ ...gate, open: 'road-' + zone })
+    confirmRoad(zone)
   }
   const [aiming, aimAt] = useState<number>()
   useEffect(() => {
@@ -207,9 +201,8 @@ export default function Game({ view: v, send: write, quit }: Props) {
     send({ type: 'ground', index: aiming, x: point.x, z: point.z })
     aimAt(undefined)
   }
-  const [riskZone, risk] = useState(3)
   const [page, openPage] = useState<number>()
-  const visiting = useRef<number | undefined>(undefined)
+  const continuation = useRef<{ exit: number; goal: number; npc?: number } | null>(null)
   const [panel, P] = useState(''),
     [npc, talk] = useState(0),
     [other, mark] = useState(''),
@@ -220,8 +213,8 @@ export default function Game({ view: v, send: write, quit }: Props) {
     [wide, W] = useState(false)
   const chatbox = useRef<HTMLInputElement>(null),
     log = useRef<HTMLDivElement>(null)
-  const latest = useRef({ v, send, panel, trigger, show, act, drink })
-  latest.current = { v, send, panel, trigger, show, act, drink }
+  const latest = useRef({ v, send, panel, trigger, show, act, drink, takeRoad })
+  latest.current = { v, send, panel, trigger, show, act, drink, takeRoad }
   const ally = v.players.find((b) => b.id === other)
   const target = v.mobs.concat(v.players).find((b) => b.id === m.target)
   const waiting = Math.max(m.detainedUntil || 0, m.pvpUntil || 0)
@@ -234,11 +227,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
     const [kind, arg] = a.split(':')
     if (kind === 'npc') {
       const i = Number(arg)
-      if (npcs[i].zone !== m.zone) {
-        visiting.current = i
-        requestTravel(npcs[i].zone)
-        return
-      }
+      if (npcs[i].zone !== m.zone || dist(m, npcs[i]) > 7) return requestTravel(npcs[i].zone, i)
       send({ type: 'stop' })
       talk(i)
       send({ type: 'talk', index: i })
@@ -246,7 +235,6 @@ export default function Game({ view: v, send: write, quit }: Props) {
       chime(365)
       return
     }
-    visiting.current = undefined
     if (kind === 'go') return requestTravel(Number(arg))
     if (a === 'story' && panel === 'npc' && npc === 0 && m.exhibit) {
       openPage(0)
@@ -293,11 +281,11 @@ export default function Game({ view: v, send: write, quit }: Props) {
   function show(n: string) {
     pendingRecipe.current = undefined
     aimAt(undefined)
-    visiting.current = undefined
     P((l) => (n === l ? '' : n))
     chime(390)
   }
-  function requestTravel(zone: number) {
+  function requestTravel(zone: number, npc?: number) {
+    continuation.current = null
     if (practice) {
       P('')
       return say('먼저 연습 종료 [R]를 눌러 주세요.')
@@ -307,19 +295,43 @@ export default function Game({ view: v, send: write, quit }: Props) {
       return
     }
     if (m.carrying || waiting > v.now) {
-      visiting.current = undefined
       P('')
       say(m.carrying ? '디스켓을 남쪽 검수대에 먼저 반납하세요.' : '지역 이동까지 ' + seconds(waiting) + '초')
       return
     }
-    if (isPvP(zone)) {
-      risk(zone)
-      P('risk')
-    } else travel(zone)
+    if (m.zone === 17 || m.zone === 18) {
+      if (m.zone === zone) return P('')
+      if (zone !== 0 || npc !== undefined) continuation.current = { exit: 0, goal: zone, npc }
+      return enterInstance(0)
+    }
+    if (isDungeon(m.zone)) {
+      if (zone === m.zone) return P('')
+      const exit = m.zone - 8
+      const gate = roads(m.zone, v.ballot.active, v.now).find((r) => r.zone === exit)!
+      if (zone !== exit || npc !== undefined) continuation.current = { exit, goal: zone, npc }
+      if (dist(m, gate) <= 2.5) return confirmRoad(exit)
+      return walk({ ...gate, open: 'upstairs' })
+    }
+    if (npc !== undefined) {
+      const n = npcs[npc]
+      return march(n.zone, { x: n.x, z: n.z + 1.5 }, 'npc' + npc, n.name)
+    }
+    if (land(zone)) return march(zone)
+    if (isDungeon(zone)) {
+      const field = zone - 8
+      const gate = roads(field, v.ballot.active, v.now).find((r) => r.zone === zone)!
+      if (m.zone === field && dist(m, gate) <= 2.5) return confirmRoad(zone)
+      return march(field, gate, 'road-' + zone, zones[zone] + ' 입구')
+    }
+    if (zone === 17 || zone === 18) {
+      if (m.zone === 0 && dist(m, { x: 0, z: 4 }) <= 8) return enterInstance(zone)
+      return march(0, undefined, 'instance-' + zone, zones[zone] + ' 입구')
+    }
   }
-  function travel(zone: number) {
+  function enterInstance(zone: number) {
     P('')
-    send({ type: 'travel', zone })
+    cancelWalk()
+    write({ type: 'travel', zone })
     chime(265)
   }
   function closest(regular = false) {
@@ -421,6 +433,15 @@ export default function Game({ view: v, send: write, quit }: Props) {
   }
   useEffect(() => {
     const keys = new Set<string>()
+    const shifts = new Set<string>()
+    const pace = (walking: boolean) => latest.current.send({ type: 'pace', walking })
+    const blur = () => {
+      release()
+      if (shifts.size) {
+        shifts.clear()
+        pace(false)
+      }
+    }
     const move = () => {
       const { send, panel } = latest.current
       if (!keys.size) return
@@ -457,6 +478,11 @@ export default function Game({ view: v, send: write, quit }: Props) {
       if (/^[wasd]$/.test(k) && !panel) {
         keys.add(k)
         move()
+        return
+      }
+      if (e.key === 'Shift') {
+        shifts.add(e.code)
+        if (shifts.size === 1) pace(true)
         return
       }
       if (e.code === 'Slash' && !panel) {
@@ -521,7 +547,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
       if (k === 'r') {
         if (v.me.field?.practice !== undefined) send({ type: 'field', op: 'exit' })
         else if (v.me.zone > 0 && v.me.zone < 17 && (v.me.pvpUntil ?? 0) > v.now) show('escapeDisk')
-        else send({ type: 'travel', zone: 0 })
+        else latest.current.act('go:0')
       }
       if (k === 'q') latest.current.drink()
       if (k === 'e' && v.me.field?.practice === undefined) {
@@ -533,8 +559,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
         }
         const gate = nearRoad(b, v.ballot.active, v.now)
         if (gate) {
-          setRoute({ zone: gate.zone, op: 'road' })
-          P('cross')
+          latest.current.takeRoad(gate.zone)
           return
         }
         const available = npcs
@@ -547,6 +572,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
       }
     }
     const up = (e: KeyboardEvent) => {
+      if (shifts.delete(e.code) && !shifts.size) pace(false)
       if (keys.delete(e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.key.toLowerCase())) {
         if (!keys.size) latest.current.send({ type: 'release' })
         else move()
@@ -555,12 +581,12 @@ export default function Game({ view: v, send: write, quit }: Props) {
     const timer = setInterval(move, 150)
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
-    window.addEventListener('blur', release)
+    window.addEventListener('blur', blur)
     return () => {
       clearInterval(timer)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
-      window.removeEventListener('blur', release)
+      window.removeEventListener('blur', blur)
     }
   }, [])
   useEffect(() => {
@@ -572,14 +598,17 @@ export default function Game({ view: v, send: write, quit }: Props) {
   }, [note])
   useEffect(() => {
     P('')
-    if (!returnCraft.current)
-      track(pendingRecipe.current?.zone === m.zone ? pendingRecipe.current : undefined)
-    pendingRecipe.current = undefined
-    if (returnCraft.current && m.zone === 0 && tracking) P('gear')
-    returnCraft.current = false
-    const i = visiting.current
-    visiting.current = undefined
-    if (i !== undefined && npcs[i].zone === m.zone) act(`npc:${i}`)
+    if (pendingRecipe.current?.zone === m.zone) {
+      track(pendingRecipe.current)
+      pendingRecipe.current = undefined
+    }
+    if (returnCraft.current && m.zone === 0 && tracking) {
+      P('gear')
+      returnCraft.current = false
+    }
+    const next = continuation.current
+    continuation.current = null
+    if (next?.exit === m.zone) requestTravel(next.goal, next.npc)
     say(isPvP(m.zone) ? zones[m.zone] + ' · 시민 선공 시 현상금이 붙습니다.' : '')
   }, [m.zone])
   useEffect(() => {
@@ -606,7 +635,6 @@ export default function Game({ view: v, send: write, quit }: Props) {
   useEffect(() => {
     if (!recent || recent.includes(' › ')) return
     if (
-      recent.includes('급행') ||
       recent.includes('60 Cr') ||
       recent.includes('직업 과제') ||
       recent.includes('도보 탐사') ||
@@ -739,15 +767,10 @@ export default function Game({ view: v, send: write, quit }: Props) {
           ))}
         {!practice && crossing && !dangerEdge && aiming === undefined && (
           <button
-            className={
-              'roadCross glass ' + (borders[m.zone]?.some((e) => e.to === crossing.zone) ? 'travelHint' : '')
-            }
+            className={'roadCross glass ' + (land(m.zone) && land(crossing.zone) ? 'travelHint' : '')}
             onClick={() => takeRoad(crossing.zone)}
           >
-            {crossing.name}{' '}
-            {borders[m.zone]?.some((e) => e.to === crossing.zone)
-              ? '· 계속 걷기 / 빠른 이동 [E]'
-              : '통과 [E]'}
+            {crossing.name} {land(m.zone) && land(crossing.zone) ? '· 길 안내 [E]' : '통과 [E]'}
           </button>
         )}
         {m.zone === 17 && <SiegeHUD view={v} send={send} />}
@@ -818,7 +841,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
             </button>
           ) : walking ? (
             <button className="fieldStop glass walking" onClick={() => send({ type: 'stop' })}>
-              {walking} ·{' '}
+              {m.walking ? '걷기' : '달리기'} · {walking} ·{' '}
               {path.current &&
                 Math.round(
                   (path.current.remaining ?? 0) +
@@ -844,7 +867,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
               >
                 {(m.season?.regrow[m.zone - 1] ?? 0) > v.now
                   ? '채집 완료 · 공방 귀환'
-                  : mats[tracking.mat] + (inReach(m, 0) ? ' 채집하기' : ' 채집지로 걷기')}
+                  : mats[tracking.mat] + (inReach(m, 0) ? ' 채집하기' : ' 채집지로 이동')}
               </button>
               <button className="glass" aria-label="채집 안내 종료" onClick={() => track(undefined)}>
                 ×
@@ -896,7 +919,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
               <kbd>S</kbd>
               <kbd>D</kbd>
             </span>
-            또는 바닥을 눌러 걷기
+            달리기 · Shift 유지 시 걷기
           </div>
         )}
         {note && !v.mobs.some((b) => b.hazard) && !m.field?.channel && <div className="toast">{note}</div>}
@@ -1135,75 +1158,26 @@ export default function Game({ view: v, send: write, quit }: Props) {
                   )}
                   {panel === 'map' && (
                     <>
-                      <ZoneGuide
-                        {...controls}
-                        walk={walk}
-                        march={march}
-                        foot={takeRoad}
-                        express={(zone) => {
-                          setRoute({ zone, op: 'express' })
-                          P('cross')
-                        }}
-                      />
+                      <ZoneGuide {...controls} walk={walk} march={march} foot={takeRoad} />
                     </>
                   )}
-                  {panel === 'cross' && route && (
+                  {panel === 'cross' && route !== undefined && (
                     <>
-                      <h2>
-                        {zones[route.zone]}
-                        {route.op === 'road' ? '로 건너갈까요?' : ' 서쪽 입구로 갈까요?'}
-                      </h2>
+                      <h2>{zones[route]} 통로</h2>
                       <p>
-                        {isPvP(route.zone)
-                          ? '자유 PvP · 시민 선공 시 범죄 +10, 불법 처치 시 +40. 사망 시 내구도와 경험치를 잃을 수 있습니다.'
-                          : '보호 지역 · 다른 플레이어에게 공격받지 않습니다.'}
-                      </p>
-                      <p>
-                        {route.op === 'express'
-                          ? '서쪽 거점에 바로 도착합니다. 일반 입구로 가는 지도 이동은 무료입니다.'
-                          : '통로를 건너 반대편 표지로 이동합니다.'}
+                        {isPvP(route)
+                          ? '자유 PvP 지역입니다. 시민 선공 시 범죄와 현상금이 적용됩니다.'
+                          : '보호 지역입니다.'}
                       </p>
                       <button
                         className="gold"
                         disabled={waiting > v.now || m.carrying}
                         onClick={() => {
                           P('')
-                          send({ type: 'field', ...route })
+                          send({ type: 'field', op: 'road', zone: route })
                         }}
                       >
-                        {m.carrying
-                          ? '운반 중 이동 불가'
-                          : waiting > v.now
-                            ? '이동 제한 ' + seconds(waiting) + '초'
-                            : route.op === 'road'
-                              ? '통로 건너기'
-                              : '60 Cr 지불하고 전송'}
-                      </button>
-                    </>
-                  )}
-                  {panel === 'risk' && (
-                    <>
-                      <h2>{zones[riskZone]}에 들어갈까요?</h2>
-                      <p className="riskLead">
-                        <Swords />
-                        다른 플레이어가 나를 공격할 수 있는 지역입니다.
-                      </p>
-                      <div className="riskFacts">
-                        <section>
-                          <h3>내가 쓰러지면</h3>
-                          <p>경험치 1%와 내구도 3을 잃습니다. 레벨은 내려가지 않습니다.</p>
-                          {riskZone === 3 && <p>운반 중인 청색 디스켓도 떨어뜨립니다.</p>}
-                        </section>
-                        <section>
-                          <h3>내가 먼저 공격하면</h3>
-                          <p>
-                            범죄 점수 10점, 처치하면 40점이 쌓이고 현상금이 붙습니다. 50점부터 수배되어 경험치
-                            2%와 내구도 5를 잃습니다.
-                          </p>
-                        </section>
-                      </div>
-                      <button className="gold" onClick={() => travel(riskZone)}>
-                        위험을 확인하고 입장
+                        통로 건너기
                       </button>
                     </>
                   )}

@@ -197,12 +197,10 @@ export function ZoneGuide({
   walk,
   march,
   foot,
-  express,
 }: Controls & {
   march: (to: number, pin?: import('../shared/physics').Point) => void
   walk: Walk
   foot: (zone: number) => void
-  express: (zone: number) => void
 }) {
   const m = v.me
   const [world, setWorld] = useState(false)
@@ -252,31 +250,18 @@ export function ZoneGuide({
         )}
         {m.zone !== 17 && m.zone !== driveZone && !world && (
           <div className="routeList">
-            <b>걸어서 옆 지역으로</b>
+            <b>도로와 통로</b>
             {roads(m.zone, v.ballot.active, v.now).map((r) => (
               <button key={r.name} onClick={() => foot(r.zone)}>
                 {r.name}　{Math.ceil(Math.hypot(m.x - r.x, m.z - r.z))}m
               </button>
             ))}
             <small>처음 걸어서 가면 경험치 15와 30 Cr을 받습니다.</small>
-            {!m.zone && !!m.field?.visited && (
-              <details>
-                <summary>가 본 곳의 서쪽 입구로 바로 가기 (60 Cr)</summary>
-                {zones.map(
-                  (name, i) =>
-                    !!((m.field?.visited ?? 0) & (1 << i)) && (
-                      <button disabled={m.credits < 60} key={name} onClick={() => express(i)}>
-                        {name}
-                      </button>
-                    ),
-                )}
-              </details>
-            )}
           </div>
         )}
       </section>
       <section className="mapFar">
-        <h3>바로 이동하기</h3>
+        <h3>목적지 길 안내</h3>
         <div className="mapLabels">
           <span>지상 사냥터</span>
           <span>그 아래 던전</span>

@@ -22,6 +22,7 @@ export interface Entity extends Point {
   look?: string
   crime?: number
   bounty?: number
+  walking?: boolean
   carrying?: boolean
   attackAt?: number
   hitId?: string
@@ -128,6 +129,7 @@ export type Cmd =
   | {
       type: 'trait' | 'potion' | 'enhance' | 'buy' | 'exhibit' | 'pickup' | 'deliver' | 'revive' | 'cancel'
     }
+  | { type: 'pace'; walking: boolean }
   | { type: 'travel'; zone: number }
   | { type: 'attack'; id: string; pvp?: boolean }
   | { type: 'skill'; index: number; id: string; pvp?: boolean }

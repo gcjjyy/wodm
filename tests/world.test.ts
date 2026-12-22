@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { approach, bountyPayment } from '../server/simMath'
@@ -44,6 +45,7 @@ function setup() {
   join('bob')
   return {
     join,
+    place: (zone: number, id = 'alice') => stage(sim, id, zone),
     step(ms = 50) {
       for (let dt = 0; dt < ms; dt += 50) sim.tick((now += 50))
     },
@@ -75,7 +77,7 @@ test('character stats derive only from stored race and job, names and private in
   assert.ok(view('bob').messages.at(-1)?.includes('달빛 사냥터 모집'))
   act({ type: 'move', x: 0, z: 18 })
   step(50)
-  assert.ok(view().me.z > 4 && view().me.z <= 4.26)
+  assert.ok(view().me.z > 4 && view().me.z <= 4.41)
   act({ type: 'stop' })
   const z = view().me.z
   step(500)
@@ -90,12 +92,12 @@ test('character stats derive only from stored race and job, names and private in
 })
 
 test('town-only material spending, repeatability and durable upgrades', () => {
-  const { act, view, restart } = setup()
-  act({ type: 'travel', zone: 1 })
+  const { place, act, view, restart } = setup()
+  place(1)
   act({ type: 'enhance' })
   act({ type: 'buy' })
   assert.equal(view().me.credits, 180)
-  act({ type: 'travel', zone: 0 })
+  place(0)
   act({ type: 'enhance' })
   act({ type: 'enhance' })
   act({ type: 'buy' })
@@ -139,9 +141,9 @@ test('sale requires stated buyer, money and stock at commit, cannot settle twice
 })
 
 test('one shared disk survives restart, cannot be taken home, pays once, returns on a timer', () => {
-  const { act, view, step, restart } = setup()
+  const { place, act, view, step, restart } = setup()
   for (const id of ['alice', 'bob']) {
-    act({ type: 'travel', zone: 3 }, id)
+    place(3, id)
     act({ type: 'pickup' }, id)
     assert.ok(!view(id).me.carrying)
     act({ type: 'move', x: 0, z: -15 }, id)
@@ -170,9 +172,9 @@ test('one shared disk survives restart, cannot be taken home, pays once, returns
 })
 
 test('disk stays on disconnected body for 20s, drops at last location if they leave', () => {
-  const { act, view, step, leave, join } = setup()
-  act({ type: 'travel', zone: 3 })
-  act({ type: 'travel', zone: 3 }, 'bob')
+  const { place, act, view, step, leave, join } = setup()
+  place(3)
+  place(3, 'bob')
   act({ type: 'move', x: 0, z: -15 })
   step(6500)
   act({ type: 'pickup' })
@@ -188,22 +190,22 @@ test('disk stays on disconnected body for 20s, drops at last location if they le
 })
 
 test('only swamp permits explicit player hostility; accidental or cross-zone hits do not land', () => {
-  const { act, view, step } = setup()
+  const { place, act, view, step } = setup()
   const attack: Cmd = { type: 'attack', id: 'bob', pvp: true }
   const hp = view('bob').me.hp
   for (const zone of [0, 1, 2]) {
-    act({ type: 'travel', zone })
-    act({ type: 'travel', zone }, 'bob')
+    place(zone)
+    place(zone, 'bob')
     act(attack)
     act({ type: 'skill', index: 0, id: 'bob', pvp: true })
     step()
     assert.equal(view('bob').me.hp, hp)
   }
-  act({ type: 'travel', zone: 3 })
+  place(3)
   act(attack)
   step()
   assert.equal(view('bob').me.hp, hp)
-  act({ type: 'travel', zone: 3 }, 'bob')
+  place(3, 'bob')
   act({ type: 'attack', id: 'bob' })
   step()
   assert.equal(view('bob').me.hp, hp)
@@ -224,14 +226,14 @@ test('only swamp permits explicit player hostility; accidental or cross-zone hit
 })
 
 test('killing a civilian earns wanted status; bounty hunter receives a share of seized funds', () => {
-  const { act, view, step, join } = setup()
-  for (const id of ['alice', 'bob']) act({ type: 'travel', zone: 3 }, id)
+  const { place, act, view, step, join } = setup()
+  for (const id of ['alice', 'bob']) place(3, id)
   act({ type: 'attack', id: 'bob', pvp: true })
   step(40_000)
   assert.equal(view('bob').me.hp, 0)
   assert.equal(view().me.crime, 50)
   join('eve')
-  act({ type: 'travel', zone: 3 }, 'eve')
+  place(3, 'eve')
   act({ type: 'attack', id: 'alice', pvp: true }, 'eve')
   step(40_000)
   assert.equal(view().me.hp, 0)
@@ -239,14 +241,14 @@ test('killing a civilian earns wanted status; bounty hunter receives a share of 
   assert.equal(view().me.credits, 0)
   assert.ok((view().me.detainedUntil ?? 0) > view().now)
   act({ type: 'revive' })
-  act({ type: 'travel', zone: 3 })
+  place(3)
   assert.equal(view().me.zone, 0)
 })
 
 test('hunting enables one-time exhibit, shared kills, potions and level advancement', () => {
-  const { act, view, step } = setup()
-  act({ type: 'travel', zone: 1 })
-  act({ type: 'travel', zone: 1 }, 'bob')
+  const { place, act, view, step } = setup()
+  place(1)
+  place(1, 'bob')
   const first = view()
   assert.ok(first.mobs.some((m) => m.boss))
   for (let i = 0; i < 3; i++) {
@@ -259,7 +261,7 @@ test('hunting enables one-time exhibit, shared kills, potions and level advancem
   assert.ok(view().me.level > 1)
   assert.equal(view('bob').me.kills, 3)
   const money = view().me.credits
-  act({ type: 'travel', zone: 0 })
+  place(0)
   act({ type: 'exhibit' })
   act({ type: 'exhibit' })
   assert.equal(view().me.exhibit, true)
@@ -267,8 +269,8 @@ test('hunting enables one-time exhibit, shared kills, potions and level advancem
 })
 
 test('skills take MP only on a valid cast, enforce level gates and cannot bypass cooldown', () => {
-  const { act, view, step } = setup()
-  act({ type: 'travel', zone: 1 })
+  const { place, act, view, step } = setup()
+  place(1)
   const id = view().mobs[0].id
   const initial = view().me
   act({ type: 'skill', id, index: 5 })
@@ -285,10 +287,10 @@ test('skills take MP only on a valid cast, enforce level gates and cannot bypass
 })
 
 test('new arrivals and re-entry never put a second hero directly on a visible player', () => {
-  const { view, act } = setup()
+  const { place, view, act } = setup()
   for (const zone of [0, 1, 2, 3]) {
-    act({ type: 'travel', zone })
-    act({ type: 'travel', zone }, 'bob')
+    place(zone)
+    place(zone, 'bob')
     const a = view().me,
       b = view('bob').me
     assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 1.5)
@@ -302,7 +304,7 @@ test('overlapping actions in one tick preserve defensive cooldowns and apply gen
       const initial = new World()
       initial.tick(now)
       initial.join('caster', '초승달', 0, j)
-      initial.act('caster', { type: 'travel', zone: 1 })
+      stage(initial, 'caster', 1)
       const snapshot = initial.save()
       const caster = snapshot.players[0].body
       caster.level = Math.max(10, skill.level)
@@ -349,11 +351,11 @@ test('overlapping actions in one tick preserve defensive cooldowns and apply gen
 })
 
 test('a potion heals 18% once within twelve seconds, never at full health', () => {
-  const { act, step, view } = setup()
+  const { place, act, step, view } = setup()
   act({ type: 'potion' })
   assert.equal(view().me.potions, 5)
-  act({ type: 'travel', zone: 3 })
-  act({ type: 'travel', zone: 3 }, 'bob')
+  place(3)
+  place(3, 'bob')
   act({ type: 'attack', id: 'alice', pvp: true }, 'bob')
   step(6000)
   const initial = view().me
@@ -366,9 +368,9 @@ test('a potion heals 18% once within twelve seconds, never at full health', () =
 })
 
 test('a dropped disk transfers at most once and the old carrier cannot claim a reward', () => {
-  const { act, step, view } = setup()
+  const { place, act, step, view } = setup()
   for (const id of ['alice', 'bob']) {
-    act({ type: 'travel', zone: 3 }, id)
+    place(3, id)
     act({ type: 'move', x: 0, z: -15 }, id)
   }
   step(7000)
@@ -386,8 +388,8 @@ test('a dropped disk transfers at most once and the old carrier cannot claim a r
 })
 
 test('defeated monster despawns, then reappears at home with full HP', () => {
-  const { act, step, view } = setup()
-  act({ type: 'travel', zone: 1 })
+  const { place, act, step, view } = setup()
+  place(1)
   const first = view().mobs[0]
   act({ type: 'attack', id: first.id })
   step(6000)
@@ -414,11 +416,11 @@ test('stale acceptance cannot purchase a more expensive replacement proposal', (
 })
 
 test('recent trading partners cannot collect or erase a bounty from each other', () => {
-  const { act, step, view, join } = setup()
+  const { place, act, step, view, join } = setup()
   act({ type: 'offer', id: 'bob', amount: 1, price: 12 })
   act({ type: 'accept', offerId: view('bob').offer!.id }, 'bob')
   join('other')
-  for (const id of ['alice', 'bob', 'other']) act({ type: 'travel', zone: 3 }, id)
+  for (const id of ['alice', 'bob', 'other']) place(3, id)
   act({ type: 'attack', id: 'other', pvp: true })
   step(40_000)
   assert.equal(view().me.crime, 50)
@@ -512,9 +514,9 @@ test('race powers with no benefit or a lethal HP cost retain their charges', () 
 })
 
 test('spectators see the skill and exact target that produced a hit, then ordinary swings', () => {
-  const { view, act, step } = setup()
-  act({ type: 'travel', zone: 1 })
-  act({ type: 'travel', zone: 1 }, 'bob')
+  const { place, view, act, step } = setup()
+  place(1)
+  place(1, 'bob')
   const id = view().mobs[0].id
   act({ type: 'skill', id, index: 0 })
   step(600)

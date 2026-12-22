@@ -64,8 +64,8 @@ test('crossing keeps drive and world position continuous, rewards once and chang
   assert.equal(after.me.zone, 1)
   assert.equal(after.players.length, 2)
   assert.ok(!after.horizon?.some((q) => q.id === 'b'))
-  assert.ok(Math.abs(after.me.x + 210 - 104.91 - 0.225) < 0.001)
-  assert.ok(Math.abs(motion.sample(52).x + 210 - 105) < 0.15)
+  assert.ok(Math.abs(after.me.x + 210 - 104.91 - 0.4) < 0.001)
+  assert.ok(Math.abs(motion.sample(52).x + 210 - 105.31) < 0.1)
   assert.equal(me().intent?.type, 'drive')
   assert.equal(me().credits, before.me.credits + 30)
   w.act('a', { type: 'drive', x: -1, z: 0, seq: 2 })
@@ -133,7 +133,7 @@ test('every chart route stays on land, clears scenery and reaches the intended d
         const a = origin(leg.zone)
         for (const end of leg.steps) {
           for (let k = 0; k < 2000 && distance(p, end) > 0.01; k++) {
-            approach(p, end, 0.225, leg.zone)
+            approach(p, end, 0.4, leg.zone)
             assert.ok(inland(a.x + p.x, a.z + p.z) >= 0)
             const id = nearest(a.x + p.x, a.z + p.z)
             assert.ok(id === leg.zone || id === leg.next)

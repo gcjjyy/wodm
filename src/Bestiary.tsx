@@ -133,7 +133,7 @@ export default function Bestiary({ view, send, travel, close }: Props) {
                 <div className="guide-route">
                   {points.map((pt, n) => (
                     <button key={n} onClick={() => move(n)}>
-                      {n + 1}번 걷기<small>{Math.ceil(distance(b, pt))}m</small>
+                      {n + 1}번 이동<small>{Math.ceil(distance(b, pt))}m</small>
                     </button>
                   ))}
                 </div>

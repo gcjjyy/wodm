@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { World } from '../server/world.js'
@@ -42,9 +43,10 @@ function session(veterans = false) {
   const wait = (ms = 50) => {
     for (let t = 0; t < ms; t += 50) world.tick((now += 50))
   }
+  const place = (id: Id, zone: number) => stage(world, id, zone)
   const travel = (zone: number) => {
     for (const id of ['leader', 'partner'] as const) {
-      act(id, { type: 'travel', zone })
+      place(id, zone)
       assert.equal(me(id).zone, zone)
     }
   }
@@ -72,6 +74,7 @@ function session(veterans = false) {
   return {
     act,
     travel,
+    place,
     party,
     hunt,
     me,
@@ -84,10 +87,10 @@ function session(veterans = false) {
 }
 
 test('a dual-contributor party receives exactly one share per kill; the bystander gets none', () => {
-  const { party, travel, hunt, me, act, restore, info, view } = session()
+  const { party, travel, place, hunt, me, act, restore, info, view } = session()
   party()
   travel(1)
-  act('observer', { type: 'travel', zone: 1 })
+  place('observer', 1)
   hunt(true)
   for (const id of ['leader', 'partner'] as const) {
     // A 15% party bonus splits 12 XP and 28 credits into two shares, rounded up.
@@ -117,14 +120,14 @@ test('a dual-contributor party receives exactly one share per kill; the bystande
 
 test('distant, disconnected and cross-zone party members never dilute a solo reward', () => {
   for (const condition of ['distant', 'offline', 'other zone']) {
-    const { party, travel, hunt, me, act, leave, wait } = session()
+    const { party, travel, place, hunt, me, act, leave, wait } = session()
     party()
     travel(1)
     // Establish fresh combat participation so each exclusion is tested independently of idleness.
     hunt(true)
     assert.equal(me('partner').xp, 7)
     if (condition === 'offline') leave('partner')
-    if (condition === 'other zone') act('partner', { type: 'travel', zone: 2 })
+    if (condition === 'other zone') place('partner', 2)
     if (condition === 'distant') {
       act('partner', { type: 'move', x: 21, z: -21 })
       wait(9000)
@@ -172,10 +175,10 @@ test('workshop hunts progress both journals; dungeon puzzles, turn-ins and one-t
 })
 
 test('a shared dungeon boss defeat awards both title records and no bystander title', () => {
-  const { party, travel, hunt, act, me } = session(true)
+  const { party, travel, place, hunt, act, me } = session(true)
   party()
   travel(9)
-  act('observer', { type: 'travel', zone: 9 })
+  place('observer', 9)
   hunt(true, true)
   for (const id of ['leader', 'partner'] as const) {
     assert.equal(me(id).quests?.bosses, 1)
@@ -233,7 +236,7 @@ test('saved boot presets affect server movement, XP and credits and never leak i
   act('leader', { type: 'boot', slot: 1, mask: 1 })
   act('leader', { type: 'move', x: 10, z: 4 })
   wait(1000)
-  assert(Math.abs(me('leader').x - 5.05) < 0.001)
+  assert(Math.abs(me('leader').x - 8.55) < 0.001)
   act('leader', { type: 'boot', slot: 2, mask: 24 }) // PACK + LOG
   restore()
   assert.deepEqual(me('leader').boot, { slot: 2, presets: [0, 1, 24] })

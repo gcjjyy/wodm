@@ -124,7 +124,7 @@ export default function Season({ view: v, send, travel, close }: Props) {
           ? zones[zone] + ' 이동'
           : inReach(b, index)
             ? label
-            : label + ' 위치로 걷기'}
+            : label + ' 위치로 이동'}
     </button>
   )
   const inTown = (label: string, action: () => void, disabled = false) => (
@@ -361,7 +361,7 @@ export default function Season({ view: v, send, travel, close }: Props) {
                 Lv.{areas[region].level} {zones[area]} 이동
               </button>
             ) : !inReach(b, 0) ? (
-              <button onClick={() => go(area)}>채집 지점으로 걷기</button>
+              <button onClick={() => go(area)}>채집 지점으로 이동</button>
             ) : (
               <div className="season-row">
                 <button

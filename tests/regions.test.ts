@@ -1,3 +1,4 @@
+import { stage } from './stage'
 import { World } from '../server/world'
 import { gainXp, newPlayer } from '../server/simActors'
 import { zones } from '../shared/catalog'
@@ -18,8 +19,8 @@ test('upgrade of previous world creates missing populations and retains saves, p
   next.join('f', '친구', 0, 0)
   assert.equal(zones.length, 19)
   for (let z = 1; z <= 16; z++) {
-    assert.ok(validCommand({ type: 'travel', zone: z }))
-    next.act('p', { type: 'travel', zone: z })
+    assert.ok(!validCommand({ type: 'travel', zone: z }))
+    stage(next, 'p', z)
     const view = next.view('p')
     assert.equal(view.me.zone, z)
     assert.equal(view.me.plus, 1)

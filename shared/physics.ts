@@ -53,8 +53,20 @@ export function approach(p: Point, to: Point, step: number, zone?: number) {
 }
 
 import { races } from './catalog.js'
-export function walkSpeed(race: number, haste: boolean, slow: boolean, carrying: boolean, bonus = 0) {
-  return (4.5 + races[race].speed + bonus) * (haste ? 1.35 : 1) * (slow ? 0.6 : 1) * (carrying ? 0.9 : 1)
+export function walkSpeed(
+  race: number,
+  haste: boolean,
+  slow: boolean,
+  carrying: boolean,
+  bonus = 0,
+  walking = false,
+) {
+  return (
+    ((walking ? 4.5 : 8) + races[race].speed + bonus) *
+    (haste ? 1.35 : 1) *
+    (slow ? 0.6 : 1) *
+    (carrying ? 0.9 : 1)
+  )
 }
 
 export const pillars = (zone: number) =>

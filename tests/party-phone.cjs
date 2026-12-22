@@ -66,7 +66,7 @@ fs.mkdirSync(dir, { recursive: true })
     await q.locator('.atlasList button').filter({ hasText: '피시키드' }).tap()
     await q
       .locator('.atlasGo')
-      .filter({ hasText: /[01]m 걷기/ })
+      .filter({ hasText: /[01]m 이동/ })
       .waitFor()
     assert.deepEqual(errors, [])
     console.log('two phone screens joined a party')

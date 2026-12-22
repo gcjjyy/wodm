@@ -25,6 +25,7 @@ export class LocalMotion {
   private received = 0
   private now = 0
   private horizon = 0
+  private walking = false
   private error = { x: 0, z: 0 }
   private step(at: number, end: number, intent: Intent | undefined, pos: Sample) {
     const me = this.me
@@ -38,6 +39,7 @@ export class LocalMotion {
         (me.slowUntil || 0) > this.now,
         !!me.carrying,
         bootBonus(me).speed + gearBonus(me).speed,
+        this.walking,
       ) * growth(me).speed
     pos.angle = me.target ? me.angle : Math.atan2(dst.x - pos.x, dst.z - pos.z)
     const from = { x: pos.x, z: pos.z }
@@ -45,6 +47,11 @@ export class LocalMotion {
     if (me.zone === 17) collideGate(pos, from, this.gate)
   }
   push(c: Cmd, at: number): Cmd {
+    if (c.type === 'pace') {
+      this.sample(at)
+      this.walking = c.walking
+      return c
+    }
     if (c.type === 'move' || c.type === 'drive' || c.type === 'stop' || c.type === 'release') {
       this.sample(at)
       if (c.type === 'drive' || c.type === 'move') this.intent = { type: c.type, x: c.x, z: c.z }
@@ -62,6 +69,7 @@ export class LocalMotion {
       ack = me.ack ?? 0
     let crossed = false
     if (this.me && land(me.zone) && land(this.me.zone) && me.zone !== this.me.zone) {
+      this.sample(at)
       const delta = offset(me.zone, this.me.zone)
       if (Math.hypot(this.current.x + delta.x - me.x, this.current.z + delta.z - me.z) < 2) {
         this.current.x += delta.x

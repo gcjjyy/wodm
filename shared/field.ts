@@ -80,7 +80,7 @@ export interface FieldState {
 export const reasons = ['욕설·괴롭힘', '거래 사기', '비정상 플레이', '광고·도배']
 export const channels = ['지역', '거래', '모집']
 export type FieldCmd = { type: 'field' } & (
-  | { op: 'road' | 'express'; zone: number }
+  | { op: 'road'; zone: number }
   | { op: 'booth'; slot: number }
   | { op: 'inspect'; zone: number; step: number }
   | { op: 'decode' | 'rest'; zone: number }
@@ -147,7 +147,6 @@ export function validField(c: any): c is FieldCmd {
     case 'graduate':
       return true
     case 'road':
-    case 'express':
       return Number.isInteger(c.zone) && c.zone >= 0 && c.zone <= 16
     case 'stats':
       return (

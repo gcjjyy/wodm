@@ -26,8 +26,8 @@ export default function Help({
     [
       '움직이기',
       [
-        [<Keys of="W A S D" />, '걷기'],
-        [<MousePointerClick />, '바닥을 클릭해 걷기'],
+        [<Keys of="W A S D" />, '달리기 · Shift를 누르는 동안 걷기'],
+        [<MousePointerClick />, '바닥을 클릭해 이동'],
         [<Mouse />, '우클릭으로 멈추기'],
         [<Keys of="R" />, '중앙홀로 돌아가기'],
       ],

@@ -651,6 +651,8 @@ export default function Scene(props: Props) {
           m === self ? owner.moving || d > 0.12 : d > 0.055,
           v.now - (b.attackAt || 0) < 410,
           b.hp <= 0,
+          undefined,
+          b.race !== undefined && !b.walking,
         )
       }
       const p = self.group.position

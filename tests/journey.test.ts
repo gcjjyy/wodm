@@ -1,3 +1,4 @@
+import { validCommand } from '../server/accounts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { World } from '../server/world'
@@ -32,27 +33,38 @@ test('only previously unlocked techniques survive a progression upgrade', () => 
   assert.equal(required(w), 8)
   assert.equal(required(start(w.save())), 8)
 })
-test('road requires proximity, rewards once and enables express transit', () => {
+test('travel buttons, signposts and retired express commands cannot warp across the surface', () => {
   const data = seed()
-  const road = { type: 'field', op: 'road', zone: 1 } as const
-  const express = { ...road, op: 'express' } as const
-  const setup = start(data)
-  setup.act('alpha', road)
-  setup.act('alpha', express)
-  assert.equal(setup.view('alpha').me.zone, 0)
-  function cross(snapshot: typeof data) {
-    Object.assign(snapshot.players[0].body, { x: 18, z: 4, zone: 0 })
-    const w = start(snapshot)
-    w.act('alpha', road)
-    assert.equal(w.view('alpha').me.zone, 1)
-    assert.equal(w.view('alpha').me.credits, 230)
-    return w.save()
+  Object.assign(data.players[0].body, { x: 18, z: 4, zone: 0, field: { visited: 65535 } })
+  const w = start(data)
+  for (const zone of [1, 3, 9, 16, 17, 18]) {
+    w.act('alpha', { type: 'travel', zone })
+    w.act('alpha', { type: 'field', op: 'road', zone })
+    assert.equal(w.view('alpha').me.zone, 0)
   }
-  const result = cross(cross(setup.save()))
-  result.players[0].body.zone = 0
-  const w = start(result)
-  w.act('alpha', express)
-  assert.equal(w.view('alpha').me.credits, 170)
+  assert.equal(validCommand({ type: 'field', op: 'express', zone: 1 }), false)
+  assert.equal(w.view('alpha').me.credits, 200)
+})
+test('dungeon stairs require a nearby player and return to the same surface region', () => {
+  const data = seed()
+  Object.assign(data.players[0].body, { zone: 1, x: 0, z: 0 })
+  const w = start(data),
+    me = () => w.view('alpha').me
+  const stairs = { type: 'field', op: 'road', zone: 9 } as const
+  w.act('alpha', stairs)
+  assert.equal(me().zone, 1)
+  w.act('alpha', { type: 'move', x: 0, z: -18 })
+  for (let i = 1; i <= 50; i++) w.tick(100000 + i * 50)
+  w.act('alpha', stairs)
+  assert.equal(me().zone, 9)
+  w.act('alpha', { type: 'travel', zone: 0 })
+  assert.equal(me().zone, 9)
+  w.act('alpha', { ...stairs, zone: 1 })
+  assert.equal(me().zone, 9)
+  w.act('alpha', { type: 'move', x: 0, z: -18 })
+  for (let i = 51; i <= 60; i++) w.tick(100000 + i * 50)
+  w.act('alpha', { ...stairs, zone: 1 })
+  assert.equal(me().zone, 1)
 })
 test('ground spell rejects remote coordinates and trains on a hit', () => {
   const data = seed()
@@ -97,4 +109,14 @@ test('a support player qualifies for exactly one bonus draw per boss', () => {
   assert.equal(bonusDraw(boss, 121000), p)
   assert.equal(bonusDraw(boss, 121000), undefined)
   assert.equal(p.body.gear?.shards[2], 2)
+})
+test('quest dialogue must be in reach and field players cannot detour through instances to warp home', () => {
+  const data = seed()
+  Object.assign(data.players[0].body, { zone: 1, x: 100, z: 0, level: 40 })
+  const w = start(data)
+  w.act('alpha', { type: 'talk', index: 5 })
+  assert.equal((w.view('alpha').me.quests?.talked ?? 0) & 32, 0)
+  for (const zone of [0, 2, 9, 17, 18]) w.act('alpha', { type: 'travel', zone })
+  assert.equal(w.view('alpha').me.zone, 1)
+  assert.equal(w.view('alpha').me.x, 100)
 })
