@@ -1,0 +1,250 @@
+.game .window:has(.season) {
+  width: min(650px, 96vw);
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(140deg, #182b2b, #0d171c 45%, #091316);
+}
+.game .season {
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  min-height: min(580px, 85dvh);
+  font-size: 14px;
+}
+.season header {
+  padding: 23px 26px 16px;
+  background:
+    radial-gradient(ellipse at 5% 50%, #64c8b011, transparent 65%),
+    repeating-linear-gradient(115deg, #eecd7905 0 1px, transparent 1px 8px);
+}
+.season header small {
+  color: #92e0ce;
+  font-variant-numeric: tabular-nums;
+}
+.game .season h2 {
+  font: 700 23px var(--serif);
+  margin: 4px 0 9px;
+  padding: 0;
+}
+.season header span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--gold);
+  font-size: 13px;
+}
+.season header b,
+.season-list span {
+  margin-left: auto;
+  color: var(--jade);
+  font-size: 12px;
+}
+.season svg,
+.game .season-prompt svg {
+  width: 17px;
+  height: 17px;
+  color: var(--gold);
+}
+.season nav,
+.season-row,
+.season-grid,
+.season-album {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.season nav {
+  gap: 0;
+  flex-shrink: 0;
+}
+.season-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(92px, 30%), 1fr));
+  margin: 9px 0;
+}
+.season-grid,
+.season-album {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.game .season button,
+.season select {
+  border: 1px solid #80745188;
+  background: linear-gradient(#203133, #152324);
+  color: #efddba;
+  border-radius: 4px;
+  font:
+    500 13px 'Noto Sans KR Variable',
+    sans-serif;
+  min-height: 40px;
+  gap: 6px;
+  padding: 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.season button[aria-pressed='true'],
+.season button:hover:enabled {
+  color: var(--jade);
+  background: #143836;
+  border-color: #71d8bd99;
+  opacity: 1;
+}
+.season nav button {
+  border-radius: 0;
+  border-inline: 0;
+  border-color: #72644e;
+}
+.season-page {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 25px 24px;
+  scrollbar-color: #857454 #0b171b;
+}
+.season section,
+.season pre {
+  margin: 13px 0;
+  padding: 15px;
+  background: #0b1719bb;
+  border: 1px solid #8f795c70;
+  border-radius: 6px;
+}
+.season pre {
+  font: 13px/1.6 monospace;
+  overflow: auto;
+  color: var(--jade);
+}
+.game .season-page h3 {
+  margin: 20px 0 10px;
+  font-size: 15px;
+}
+.game .season section h3:first-child {
+  margin-top: 0;
+}
+.game .season h3 small {
+  font:
+    500 12px 'Noto Sans KR Variable',
+    sans-serif;
+  letter-spacing: 0;
+}
+.game .season p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0 12px;
+  color: #cad6ce;
+}
+.season-list {
+  display: grid;
+}
+.season-list button {
+  justify-content: start;
+  text-align: left;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+}
+.season-list small {
+  width: 34%;
+  color: #a0c5be;
+}
+.season-album button {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  font-size: 12px;
+  gap: 4px;
+}
+.season-album button[data-owned='true'] {
+  opacity: 1;
+  background: radial-gradient(ellipse at 50% 0%, #69583555, transparent), #222923;
+  border-color: #dfb87891;
+}
+.season-album button[data-owned='false'] {
+  opacity: 0.6;
+}
+.season-album [data-owned='true'] svg {
+  color: #ffe7a9;
+  filter: drop-shadow(0 0 5px #f8bd6377);
+}
+.season select {
+  width: 100%;
+  margin-bottom: 8px;
+  background: #172728;
+}
+.season-device {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.season .season-device.sky {
+  background: radial-gradient(ellipse at 5% 30%, #44398666, transparent), #141b2c;
+}
+.season .season-device svg {
+  width: 46px;
+  height: 46px;
+}
+.season-device .wound {
+  animation: gearTurn 10s linear infinite;
+  filter: drop-shadow(0 0 8px #f9c03955);
+}
+@keyframes gearTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.game .season-prompt {
+  position: absolute;
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #07181de8;
+  color: #ffe6b5;
+  border: 1px solid #c8ac68;
+  box-shadow: 0 3px 12px #0008;
+  min-height: 36px;
+  font-size: 13px;
+  padding: 6px 12px;
+  gap: 7px;
+  border-radius: 18px;
+  pointer-events: auto;
+}
+@media (max-width: 650px) {
+  .season header {
+    padding: 16px 15px 10px;
+  }
+  .game .season h2 {
+    font-size: 19px;
+  }
+  .season-page {
+    padding: 0 14px 20px;
+  }
+  .season nav button,
+  .season-album button {
+    flex-direction: column;
+    font-size: 11px;
+    padding: 6px 3px;
+  }
+  .season-grid,
+  .season-album {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .season section {
+    padding: 10px;
+  }
+  .season-row button,
+  .season-grid button {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  .season-device {
+    grid-template-columns: 40px 1fr;
+  }
+  .season-device button {
+    grid-column: 1/-1;
+  }
+  .game .season-prompt {
+    bottom: 26%;
+    font-size: 12px;
+    max-width: 70%;
+    padding: 5px 10px;
+  }
+}

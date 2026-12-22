@@ -1,0 +1,225 @@
+.window:has(.mkt) {
+  width: min(488px, 94vw);
+  scrollbar-width: thin;
+}
+.mkt {
+  --border: #9d89545e;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.mkt h2,
+.mkt h3 {
+  font-family: var(--serif);
+}
+.mkt h2 {
+  color: var(--cream);
+}
+.mkt h3 {
+  font-size: 16px;
+  padding-bottom: 8px;
+}
+.mkt button,
+.mkt select,
+.mkt input {
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 11px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  min-height: 35px;
+  background: #111e20;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.mkt button {
+  background: #bd935113;
+  color: #f2d6a2;
+}
+.mkt button:enabled:hover {
+  background: #c8a4622a;
+}
+.mkt nav,
+.mktFields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+.mkt nav button {
+  font-size: 13px;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 55px;
+  border-width: 0 0 2px;
+  border-radius: 0;
+  color: #acbbb5;
+  background: none;
+}
+.mkt nav button svg {
+  width: 18px;
+  height: 18px;
+}
+.mkt button[aria-pressed='true'] {
+  background: linear-gradient(transparent, #ddb56922);
+  color: #f1d49e;
+  border-color: #d5af6b;
+}
+.mktRow,
+.mktProduct,
+.mktCheck,
+.mktTypes,
+.mktStock {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mktRow {
+  justify-content: space-between;
+  margin: 13px 0;
+  color: var(--cream);
+}
+.mktRow span {
+  color: var(--jade);
+}
+.mktTypes {
+  gap: 3px;
+}
+.mktTypes button {
+  padding: 4px 9px;
+}
+.mkt .walletLine {
+  font-size: 14px;
+  color: #f7d794;
+  gap: 7px;
+  margin-top: -3px;
+}
+.walletLine svg {
+  width: 17px;
+  height: 17px;
+}
+.walletLine span {
+  margin-left: auto;
+}
+.mkt .ok {
+  color: #90dec7;
+}
+.mkt .low {
+  color: #ffae91;
+}
+.mktStock {
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 2px 7px;
+  margin-top: 3px;
+}
+.mkt h3 + small {
+  display: block;
+}
+.mktProduct {
+  border-top: 1px solid #63797148;
+  padding: 10px 0;
+}
+.mktProduct > div,
+.mktCheck > div {
+  flex: 1;
+  min-width: 0;
+}
+.mktProduct small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.mktProduct button {
+  flex-direction: column;
+  min-width: 64px;
+  padding: 6px 10px;
+}
+.mktProduct button small {
+  color: var(--cream);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.mktProduct button svg {
+  width: 12px;
+  height: 12px;
+}
+.marketMark {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  background: linear-gradient(135deg, #15373a, #152824);
+  border: 1px solid #48716791;
+  color: #9fdec9;
+  flex-shrink: 0;
+}
+.marketMark.crafted {
+  background: linear-gradient(135deg, #463022, #222427);
+  border-color: var(--border);
+  color: var(--gold);
+}
+.mktFields {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mktFields label {
+  min-width: 0;
+}
+.mktFields input,
+.mkt form select,
+.mktWide {
+  width: 100%;
+}
+.mktFields input {
+  display: block;
+  margin-top: 4px;
+  background: #040c0d66;
+}
+.mktCheck {
+  padding: 8px 9px;
+  margin-top: 12px;
+  background: #1b3c33;
+  border: 1px solid #5cae9454;
+}
+.mktCheck button {
+  padding: 6px 9px;
+}
+.mktCheck button:last-child {
+  color: #c0ffe4;
+}
+.mktWide {
+  margin-top: 14px;
+}
+.mktNotice {
+  color: #d3bc8c;
+  font-size: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .window:has(.mkt) {
+    padding: 20px 16px;
+  }
+  .mktProduct {
+    gap: 8px;
+  }
+  .marketMark {
+    width: 28px;
+    height: 30px;
+  }
+  .marketMark svg {
+    width: 15px;
+  }
+  .mktProduct button {
+    padding: 4px 6px;
+    min-width: 56px;
+  }
+  .mktCheck {
+    flex-wrap: wrap;
+  }
+  .mktCheck > div {
+    flex-basis: 100%;
+  }
+}

@@ -1,0 +1,222 @@
+.atlas {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+  padding: 12px 0;
+}
+.atlasMap {
+  position: relative;
+  cursor: crosshair;
+  border: 1px solid #887451;
+}
+.atlasMap canvas,
+.atlasMap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.atlasMap svg {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  fill: #201b14;
+  stroke: none;
+}
+.atlasMap g {
+  cursor: pointer;
+}
+.atlas small {
+  font-size: 11px;
+  color: #d6cab8;
+}
+.atlas small span,
+.diffUp {
+  color: #69e9c6;
+}
+.atlas small b,
+.diffDown {
+  color: #ff897b;
+}
+.atlasList,
+.campPanel,
+.gearDiff {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.atlasList {
+  max-height: 330px;
+  overflow: auto;
+}
+.atlasList button {
+  text-align: left;
+  font-size: 13px;
+  padding: 6px 9px;
+}
+.atlasList button[aria-pressed='true'] {
+  border-color: #f7c164;
+  color: #f7c164;
+  background: #362815;
+}
+.atlasGo {
+  grid-column: 1/-1;
+}
+.campPanel,
+.gearDiff {
+  padding: 12px;
+  background: #101e20;
+  border-left: 2px solid #d5a965;
+}
+.gearDiff {
+  font-size: 13px;
+}
+.gearDiff span {
+  margin-right: 8px;
+}
+@media (max-width: 600px) {
+  .atlas {
+    grid-template-columns: 1fr;
+  }
+  .atlasMap {
+    max-width: 245px;
+    margin: auto;
+  }
+  .atlasList {
+    max-height: 145px;
+  }
+  .atlasList strong {
+    display: none;
+  }
+}
+.trackResource {
+  display: flex;
+  gap: 3px;
+}
+.trackResource button:last-child {
+  padding: 5px 10px;
+}
+.atlas .mapPin,
+.atlas .mapShare {
+  grid-column: 1/-1;
+  font-size: 13px;
+  padding: 9px;
+}
+.atlas .mapPin {
+  color: #f0c6ff;
+  border-color: #9767aa;
+}
+.atlas small i,
+.atlasList .partyDot {
+  color: #8cd6ff;
+  font-style: normal;
+}
+.atlas small em,
+.atlasList .residentDot {
+  color: #ffb674;
+  font-style: normal;
+}
+.duty button {
+  width: 100%;
+}
+.mapModes {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0;
+}
+.mapModes button {
+  flex: 1;
+}
+.mapModes button[aria-pressed='true'] {
+  background: #314438;
+  color: #ffe0a0;
+  border-color: #c19d60;
+}
+.continent {
+  display: grid;
+  gap: 8px;
+  padding: 6px 0 14px;
+}
+.landGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  position: relative;
+  background: #102e39;
+  gap: 1px;
+}
+.landGrid svg {
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+}
+.landGrid button,
+.landNorth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 86px;
+  padding: 4px 1px;
+  text-align: center;
+  font-size: 13px;
+  word-break: keep-all;
+  gap: 5px;
+  color: #fff7de;
+  border: 1px solid #73978057;
+}
+.landGrid button span,
+.landGrid button small {
+  position: relative;
+  z-index: 1;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 4px #000;
+}
+.landGrid button small {
+  color: #ffdb92;
+  font-size: 11px;
+}
+.landGrid button[aria-pressed='true'] {
+  border: 2px solid #ffd58b;
+}
+@media (max-width: 600px) {
+  .landGrid button {
+    font-size: 11px;
+    min-height: 76px;
+  }
+}
+.edgeHint {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffe0a1;
+  pointer-events: none;
+  font-size: 13px;
+  padding: 7px 13px;
+  width: max-content;
+  max-width: 80%;
+}
+.game .hud button.boundary {
+  color: #ffe0ae;
+  border-color: #df9161;
+  background: #48201af5;
+  white-space: normal;
+}
+.game .hud .roadCross.travelHint {
+  top: 18%;
+  font-size: 12px;
+  padding: 7px 12px;
+}
+@media (max-width: 680px) {
+  .game .hud .roadCross.travelHint,
+  .game .edgeHint {
+    top: 32%;
+    font-size: 11px;
+    max-width: 90%;
+  }
+}

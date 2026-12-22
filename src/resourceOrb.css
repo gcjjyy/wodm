@@ -1,0 +1,176 @@
+.wodmOrb {
+  width: var(--orb-size, 112px);
+  height: var(--orb-size, 112px);
+  position: relative;
+  flex: none;
+  container-type: size;
+  pointer-events: none;
+  user-select: none;
+  border-radius: 50%;
+  color: var(--wodmOrb-shine);
+  background: conic-gradient(
+    from -25deg,
+    #261a11,
+    #82653c 13%,
+    #1b1816 23%,
+    #4b4030 30%,
+    #161719 42%,
+    #514734 49%,
+    #1e1811 64%,
+    #776343 73%,
+    #1d221e 77%,
+    #bd9d62 87%,
+    #261a11
+  );
+  box-shadow:
+    0 3px 8px #000b,
+    inset 0 0 0 1px #17120d;
+}
+.wodmOrb-hp {
+  --wodmOrb-depth: #460519;
+  --wodmOrb-body: #bf0315;
+  --wodmOrb-light: #ff2230;
+  --wodmOrb-shine: #ffad77;
+}
+.wodmOrb-mp {
+  --wodmOrb-depth: #061c5b;
+  --wodmOrb-body: #084dc7;
+  --wodmOrb-light: #129eff;
+  --wodmOrb-shine: #94f6ff;
+}
+.wodmOrb-bezel,
+.wodmOrb-reading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wodmOrb-glass {
+  isolation: isolate;
+  position: absolute;
+  inset: 9%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 45% 76%, #263036 0%, #0e151b 52%, #000308 83%);
+}
+.wodmOrb-fill {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 37% 34% at 59% 93%, var(--wodmOrb-shine), transparent 72%),
+    radial-gradient(
+      ellipse at 47% 94%,
+      var(--wodmOrb-light) 9%,
+      var(--wodmOrb-body) 58%,
+      var(--wodmOrb-depth) 85%
+    );
+  transition: height 0.31s cubic-bezier(0.2, 0.72, 0.24, 1);
+}
+.wodmOrb-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0 -7% auto;
+  height: min(5.4cqi, 100%);
+  transform: rotate(-1deg);
+  border-radius: 50%;
+  background: linear-gradient(var(--wodmOrb-shine), var(--wodmOrb-light) 37%, var(--wodmOrb-body) 80%);
+  box-shadow:
+    0 1px 0 #ffffff66,
+    0 0 6cqi var(--wodmOrb-light);
+}
+.wodmOrb-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 57% at 42% 20%, transparent 87%, #ffffff11 92%, transparent 94%),
+    radial-gradient(ellipse 35% 67% at 56% 19%, transparent 87%, #ffffff11 94%, transparent 96%),
+    radial-gradient(ellipse 41% 23% at 48% 62%, transparent 87%, #ffffff18 92%, transparent 95%),
+    radial-gradient(circle at 85% 29%, #fff7 0.5cqi, #fff1 1.1cqi, transparent 1.7cqi),
+    radial-gradient(circle at 18% 43%, #fff7 0.2cqi, #fff1 1cqi, transparent 1.2cqi),
+    radial-gradient(circle at 29% 81%, #fffa 0.3cqi, #fff1 1.1cqi, transparent 1.65cqi),
+    radial-gradient(circle at 23% 78%, #fff9 0.4cqi, #fff1 1.5cqi, transparent 1.9cqi),
+    radial-gradient(circle at 79% 69%, #fffd 0.4cqi, #fff2 1.1cqi, transparent 1.5cqi),
+    radial-gradient(circle at 27% 70%, #fff8 0.5cqi, transparent 1cqi),
+    radial-gradient(circle at 69% 83%, #fff8 0.5cqi, transparent 1cqi),
+    radial-gradient(ellipse 59% 41% at 41% 44%, transparent 82%, #ffffff12 86%, transparent 93%);
+}
+.wodmOrb-glass::before,
+.wodmOrb-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+}
+.wodmOrb-glass::before {
+  background:
+    radial-gradient(ellipse 34% 15% at 50% 14%, #fffb 1%, #fff2 54%, transparent 68%),
+    radial-gradient(ellipse 23% 9% at 52% 12%, #fffe, #fff3 50%, transparent 63%),
+    radial-gradient(ellipse 38% 28% at 49% 19%, #fff4 1%, #d2e7ff10 89%, transparent 92%),
+    radial-gradient(ellipse 24% 6% at 45% 94%, #fffc, transparent 91%);
+  transform: rotate(-31deg);
+}
+.wodmOrb-glass::after {
+  background:
+    radial-gradient(ellipse 52% 22% at 50% 53%, #0602148f, transparent),
+    radial-gradient(ellipse at 49% 51%, transparent 48%, #00041312 57%, #0003139c 68%, transparent 71%),
+    radial-gradient(ellipse 9% 23% at 91% 57%, #e4fcff40, transparent 71%);
+  box-shadow:
+    inset 0 0 0 0.8cqi #eadccb56,
+    inset 0 1cqi 3cqi #000a;
+}
+.wodmOrb-reading {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2cqi;
+  color: #fff;
+  white-space: nowrap;
+  font:
+    700 14cqi/1 Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 1px 1px #000,
+    0 0 2px #000,
+    0 0 4px #000,
+    0 -1px 2px #06020e;
+}
+.wodmOrb-label {
+  font:
+    700 12cqi/1 var(--roman, Georgia),
+    serif;
+  letter-spacing: 0.09em;
+  color: #fff2cd;
+}
+.wodmOrb-limit {
+  font-size: 0.88em;
+  color: #fff2db;
+}
+@container (max-width:74px) {
+  .wodmOrb-reading {
+    gap: 0.8cqi;
+    font-size: 21cqi;
+  }
+  .wodmOrb-label {
+    font:
+      700 16cqi/1 Arial,
+      sans-serif;
+    letter-spacing: 0.04em;
+  }
+  .wodmOrb-limit {
+    display: block;
+    font-size: 0.82em;
+    text-align: center;
+    margin-top: 1cqi;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wodmOrb-fill {
+    transition: none;
+  }
+}

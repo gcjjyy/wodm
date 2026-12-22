@@ -1,0 +1,510 @@
+.window:has(.soc) {
+  width: min(478px, 94vw);
+  scrollbar-width: thin;
+}
+.soc {
+  font-size: 14px;
+  line-height: 1.55;
+  --edge: #a18a5a64;
+  overflow-wrap: anywhere;
+}
+.soc h2,
+.soc h3,
+.socTitle b {
+  font-family: var(--serif);
+  color: var(--cream);
+}
+.soc h3 {
+  font-size: 16px;
+  padding-bottom: 6px;
+}
+.soc button,
+.socRoster select {
+  font-size: 13px;
+  gap: 5px;
+  background: #bd935113;
+  color: #f2d6a2;
+  border: 1px solid var(--edge);
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.soc button:enabled:hover {
+  background: #c8a4622a;
+}
+.soc button svg {
+  width: 15px;
+  height: 15px;
+}
+.soc nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.soc nav button {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: #a4b7b6;
+  background: none;
+  min-height: 41px;
+  padding: 4px;
+}
+.soc nav button[aria-pressed='true'] {
+  background: linear-gradient(transparent, #ddb56922);
+  color: #f1d49e;
+  border-color: #e6bd77;
+}
+.socTitle,
+.socEntry,
+.socScores > div,
+.siegeLine,
+.socLeave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.socTitle {
+  margin: 15px 0 11px;
+}
+.socTitle b {
+  font-size: 17px;
+}
+.socTitle span {
+  color: var(--jade);
+  white-space: nowrap;
+}
+.socRow,
+.socInvite,
+.socMember,
+.socRoster {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.socRow {
+  margin: 12px 0;
+}
+.socRow input {
+  border: 1px solid #5470658a;
+  background: #040c0e66;
+  font-size: 13px;
+  padding: 10px;
+  min-height: 38px;
+  border-radius: 3px;
+}
+.socRow button {
+  min-height: 40px;
+}
+.socInvite {
+  padding: 10px 12px;
+  margin: 12px 0;
+  border: 1px solid #7dc1aa50;
+  background: #22413970;
+}
+.socInvite > div,
+.socMemberName {
+  flex: 1;
+  min-width: 0;
+}
+.socInvite small,
+.socMemberName small {
+  display: block;
+  margin-top: 1px;
+}
+.socInvite button:first-of-type {
+  background: #1a413c;
+  color: var(--jade);
+  border-color: #71dcc24d;
+}
+.socMembers {
+  max-height: 210px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 4px;
+}
+.socMember {
+  border-top: 1px solid #34504877;
+  padding: 9px 0;
+}
+.socMember b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.socMember b svg {
+  height: 15px;
+  width: 15px;
+  color: var(--gold);
+}
+.socHealth {
+  margin-top: 5px;
+  background: #3b211b;
+  height: 3px;
+  max-width: 125px;
+}
+.socHealth i {
+  display: block;
+  background: #96d4a8;
+  height: 100%;
+}
+.socMine {
+  color: var(--jade);
+}
+.socRoster select {
+  font-family: inherit;
+  background: #172525;
+  padding: 4px 6px;
+}
+.socRoster button,
+.socLeave button {
+  font-size: 12px;
+  padding: 4px 8px;
+  color: #dac5ac;
+}
+.socLeave {
+  justify-content: flex-end;
+}
+.socHistory,
+.socEntry,
+.socNotice {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.socHistory {
+  margin-top: 13px;
+  color: #b9d7d2;
+  background: #071315c2;
+  padding: 8px 10px;
+}
+.socHistory:empty {
+  display: none;
+}
+.socEntry {
+  padding: 8px 0;
+  border-top: 1px solid #34504877;
+}
+.socEntry strong {
+  font-variant-numeric: tabular-nums;
+}
+.socNotice {
+  color: #e9c386;
+  margin-top: 12px;
+}
+.soc .socMain {
+  width: 100%;
+  min-height: 41px;
+}
+.socScores > div {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--edge);
+}
+.guildPoints {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.guildPoints > div {
+  position: relative;
+  min-width: 0;
+  background: #67716636;
+  color: #ddd4b7;
+  display: grid;
+  gap: 1px;
+  text-align: center;
+  font-size: 12px;
+  padding: 5px 2px 8px;
+}
+.guildPoints > div.mine {
+  background: #33695872;
+  color: #9affca;
+}
+.guildPoints > div.rival {
+  background: #723d387a;
+  color: #ffba95;
+}
+.guildPoints span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0.85;
+  font-size: 11px;
+}
+.guildPoints strong {
+  font-weight: 500;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.guildPoints i {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  background: currentColor;
+  transition: width 0.35s;
+}
+.siegeHUD {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 96px;
+  width: min(328px, 38vw);
+  padding: 7px;
+  pointer-events: none;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+.siegeLine {
+  color: var(--cream);
+  margin-bottom: 5px;
+  padding-inline: 4px;
+}
+.siegeLine span {
+  color: var(--jade);
+}
+@media (max-width: 800px) {
+  .siegeHUD {
+    width: min(250px, 62vw);
+    top: auto;
+    bottom: 159px;
+    font-size: 11px;
+    padding: 4px;
+    z-index: 1;
+  }
+  .siegeHUD .guildPoints > div {
+    padding: 3px 0 5px;
+    font-size: 10px;
+  }
+  .siegeHUD .guildPoints span {
+    font-size: 10px;
+  }
+  .siegeLine {
+    gap: 4px;
+  }
+}
+@media (max-width: 480px) {
+  .window:has(.soc) {
+    padding: 20px 17px;
+  }
+  .socRow button,
+  .socInvite button {
+    padding: 5px 8px;
+  }
+  .soc nav button,
+  .socRoster select {
+    font-size: 12px;
+  }
+  .socHistory,
+  .socEntry,
+  .socNotice {
+    font-size: 12px;
+  }
+  .socTitle b {
+    font-size: 15px;
+  }
+}
+.socCrown,
+.socSide,
+.socTimetable > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.socCrown {
+  color: var(--gold);
+  margin: -4px 0 12px;
+}
+.socSide {
+  border-top: 1px solid #34504877;
+  padding: 7px 4px;
+}
+.socSide b {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.socSide strong {
+  flex: 1;
+  font-weight: 500;
+}
+.socSide small {
+  white-space: nowrap;
+}
+.socGoal {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+  color: #e9d6ad;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.soc .socGoal {
+  background: #73613e26;
+  padding: 9px 10px;
+  margin-bottom: 6px;
+}
+.socTimetable > div {
+  padding: 8px 9px;
+  align-items: baseline;
+  color: #bacdc5;
+  font-size: 13px;
+  border-left: 2px solid #617b733b;
+}
+.socTimetable time {
+  white-space: nowrap;
+  flex: none;
+  color: #ddc69b;
+  font-variant-numeric: tabular-nums;
+}
+.socTimetable > div[aria-current='true'] {
+  color: #e3fff4;
+  border-color: var(--jade);
+  background: #254e415c;
+}
+.socTimetable > div[aria-current='true'] time {
+  color: var(--jade);
+}
+.soc nav {
+  grid-template-columns: repeat(3, 1fr);
+}
+.comSection {
+  margin-top: 15px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.comSection h3,
+.comSection p,
+.comSection .socRow {
+  margin: 3px 0;
+}
+.comSection .socRow input {
+  min-width: 0;
+  flex: 1;
+}
+.comSection p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.comSection .socTitle {
+  margin: 7px 0;
+}
+.comSelection {
+  display: grid;
+  gap: 8px;
+}
+.comSelection select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  color: var(--cream);
+  background: #132424;
+  font-family: inherit;
+}
+.comButtons {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.comButtons button {
+  flex: 1;
+}
+.comButtons button[aria-pressed='true'] {
+  color: var(--jade);
+  background: #274f46;
+  border-color: #74c8b1;
+}
+.comWar {
+  text-align: center;
+  font-size: 20px;
+  color: var(--gold);
+  background: #182422;
+  padding: 8px;
+}
+.comTour {
+  background:
+    linear-gradient(135deg, #24514844, #132226), repeating-linear-gradient(0deg, #0c1718, #122223 2px);
+  padding: 16px;
+  border: 1px solid #ae9567;
+}
+.comTour progress {
+  accent-color: var(--jade);
+  width: 100%;
+  height: 7px;
+}
+.comHUD {
+  position: absolute;
+  left: var(--space);
+  top: calc(var(--space) + 195px);
+  padding: 7px 11px;
+  color: var(--jade);
+  font-size: 12px;
+  max-width: 220px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .comHUD {
+    font-size: 10px;
+    max-width: 42%;
+    padding: 4px;
+    top: 215px;
+  }
+}
+@media (max-height: 500px) {
+  .comHUD {
+    display: none;
+  }
+}
+.siegeHUD .rallyGo {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  color: #fff0c5;
+  background: #275047;
+  border: 1px solid #87cba8;
+  margin-bottom: 4px;
+  gap: 5px;
+}
+.rallyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.rallyGrid button {
+  background: #1a3936;
+  color: #9bdfc4;
+  border: 1px solid #54877c;
+  min-height: 42px;
+}
+.leagueTable {
+  border: 1px solid #425655;
+  background: #122322;
+  padding: 12px;
+  margin: 12px 0;
+}
+.leagueTable summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.leagueRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  padding: 8px 0;
+  border-top: 1px solid #384948;
+}
+.leagueRow span {
+  margin-left: auto;
+  color: #becdc7;
+}

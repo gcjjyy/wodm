@@ -1,0 +1,38 @@
+.creator .lookButton {
+  padding: 3px 10px;
+  background: #8f682835;
+  border: 1px solid #bc965e66;
+  color: #edcf91;
+  border-radius: 3px;
+  font-size: 12px;
+  min-height: 26px;
+  letter-spacing: 0;
+}
+.creator .lookButton:hover,
+.creator .lookButton[aria-expanded='true'] {
+  border-color: #e0b869;
+  color: #ffdda0;
+}
+.lookGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.lookGrid label {
+  color: #a5b5b3;
+  font-size: 12px;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.lookGrid select {
+  color: #efe0c8;
+  font-family: inherit;
+  background: #102127;
+  border: 1px solid #7a734e;
+  padding: 6px 2px;
+  font-size: 13px;
+  width: 100%;
+  border-radius: 3px;
+}

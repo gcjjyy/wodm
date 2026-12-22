@@ -1,0 +1,44 @@
+{
+  "name": "wodm",
+  "version": "0.13.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test tests/*.test.ts",
+    "start": "tsx server/index.ts",
+    "dev": "vite",
+    "test:browser": "xvfb-run -a node tests/browser.cjs",
+    "test:motion": "xvfb-run -a node tests/motion-browser.cjs",
+    "test:load": "tsx tests/load.ts",
+    "test:journey": "xvfb-run -a node tests/journey.cjs",
+    "test:endurance": "tsx tests/endurance.ts",
+    "test:controls": "xvfb-run -a node tests/controls-browser.cjs",
+    "test:speech": "xvfb-run -a node --import tsx tests/speech-browser.ts",
+    "ops": "node --import tsx server/ops.ts",
+    "test:contents": "xvfb-run -a node tests/contents-browser.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans-kr": "^5.3.2",
+    "@fontsource-variable/noto-serif-kr": "^5.3.2",
+    "@fontsource/cinzel": "^5.3.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.181.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.181.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.62.0",
+    "prettier": "^3.10.3"
+  }
+}

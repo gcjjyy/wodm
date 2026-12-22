@@ -1,0 +1,152 @@
+.game .window:has(.field-guide) {
+  width: min(690px, 96vw);
+  padding: 24px;
+}
+.field-guide header,
+.guide-danger,
+.field-guide h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.field-guide header {
+  margin: 0 36px 18px 0;
+}
+.game .field-guide header h2 {
+  font-size: 22px;
+  margin: 0;
+  padding: 0;
+}
+.field-guide header svg,
+.field-guide h3 svg {
+  color: var(--gold);
+  width: 19px;
+}
+.guide-danger {
+  font-size: 13px;
+  color: var(--jade);
+  margin: 13px 0;
+}
+.guide-danger[data-hot='true'] {
+  color: #ffa983;
+}
+.guide-danger code {
+  margin-left: auto;
+  color: #acc5b5;
+}
+.guide-danger svg {
+  width: 15px;
+  height: 15px;
+}
+.guide-regions,
+.guide-creatures,
+.guide-depth,
+.guide-route,
+.field-guide article {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.guide-depth,
+.field-guide article {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+}
+.guide-route {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 7px;
+}
+.field-guide button {
+  min-height: 36px;
+  background: #1b292b;
+  border: 1px solid #8f724e77;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 5px;
+  gap: 4px;
+}
+.guide-creatures button,
+.guide-route button {
+  flex-direction: column;
+}
+.field-guide button:hover:enabled,
+.field-guide button[aria-pressed='true'] {
+  color: var(--jade);
+  border-color: #63b69d;
+  background: #183834;
+}
+.field-guide article {
+  gap: 18px;
+  background: #081919a6;
+  border: 1px solid #99876566;
+  border-radius: 6px;
+  padding: 16px;
+}
+.field-guide article h3 {
+  margin: 0 0 10px 0;
+  font-size: 15px;
+}
+.field-guide article h3 small {
+  letter-spacing: 0;
+}
+.field-guide article strong {
+  font-size: 13px;
+  color: #ffcb90;
+}
+.game .field-guide article p {
+  font-size: 13px;
+  margin: 7px 0 10px;
+  line-height: 1.5;
+}
+.game .field-guide article .guide-tip {
+  color: var(--jade);
+}
+.guide-map {
+  width: 100%;
+  height: min(23dvh, 186px);
+  background: radial-gradient(circle, #233c37, #101e21);
+  border: 1px solid #6572636b;
+  font:
+    600 2.2px 'Noto Sans KR Variable',
+    sans-serif;
+  fill: #fce6b2;
+}
+.field-guide .guide-action {
+  background: #dcc08b;
+  color: #262119;
+  font-weight: 700;
+  width: 100%;
+  margin-top: 9px;
+}
+.field-guide footer {
+  margin-top: 12px;
+  color: var(--gold);
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .game .window:has(.field-guide) {
+    padding: 16px;
+  }
+  .field-guide article {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .field-guide button {
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .guide-regions,
+  .guide-creatures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field-guide header {
+    margin-bottom: 12px;
+  }
+  .game .field-guide header h2 {
+    font-size: 18px;
+  }
+  .guide-danger {
+    font-size: 11px;
+  }
+}

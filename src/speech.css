@@ -1,0 +1,135 @@
+.scene .labels {
+  isolation: isolate;
+}
+.scene .tag.self,
+.scene .tag.self *,
+.scene .speech-bubble {
+  pointer-events: none;
+  touch-action: none;
+}
+.speech-bubble {
+  --paper: #f6f3e9;
+  --edge: #bbc8c9;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: min(274px, 74vw);
+  min-width: 36px;
+  padding: 8px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  color: #192527;
+  background: linear-gradient(#fff9, transparent 55%), var(--paper);
+  box-shadow:
+    0 3px 10px #0007,
+    inset 0 0 0 1px #ffffff70;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 550;
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+  animation: speech-in 145ms ease-out;
+}
+.speech-bubble:after {
+  content: '';
+  position: absolute;
+  left: var(--tail);
+  bottom: -6px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: var(--paper);
+  border: solid var(--edge);
+  border-width: 0 1px 1px 0;
+}
+.speech-bubble.below:after {
+  top: -6px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(225deg);
+}
+.speech-bubble.self {
+  --paper: #c9f5e8;
+  --edge: #7ac6b1;
+  color: #10352d;
+}
+.speech-bubble.npc {
+  --paper: #f6e6be;
+  --edge: #ddbd7f;
+  color: #392812;
+  font-weight: 600;
+  font-size: 13px;
+  max-width: min(235px, 68vw);
+}
+@keyframes speech-in {
+  from {
+    opacity: 0;
+    margin-top: 4px;
+  }
+  to {
+    opacity: 1;
+    margin-top: 0;
+  }
+}
+.game .dialogue .lines p.npc-speech {
+  display: block;
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid #ba9963;
+  box-shadow:
+    0 4px 12px #0003,
+    inset 0 0 0 2px #ffffff63;
+  background: linear-gradient(110deg, #f8ebcf, #f0dbac);
+  padding: 12px 17px;
+  color: #37270e;
+  font-weight: 500;
+  line-height: 1.67;
+  overflow-wrap: anywhere;
+}
+.npc-speech:before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  background: #f8ebcf;
+  border: solid #ba9963;
+  border-width: 0 0 1px 1px;
+}
+@media (max-width: 800px) {
+  .speech-bubble {
+    font-size: 13px;
+    padding: 6px 10px;
+    max-width: min(230px, 74vw);
+  }
+  .speech-bubble.npc {
+    font-size: 12px;
+    max-width: min(174px, 64vw);
+  }
+}
+@media (max-width: 600px) {
+  .speech-bubble {
+    font-size: 12px;
+    padding: 6px 7px;
+    line-height: 1.38;
+    max-width: min(250px, max(185px, 100vw - 100px));
+  }
+  .npc-speech:before {
+    top: -8px;
+    left: 30px;
+    border-width: 1px 0 0 1px;
+  }
+  .game .dialogue .lines p.npc-speech {
+    padding: 10px 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speech-bubble {
+    animation: none;
+  }
+}

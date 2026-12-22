@@ -1,0 +1,131 @@
+.creator .recovery-trigger {
+  min-height: 38px;
+  padding: 0 13px;
+  gap: 6px;
+  border-radius: 30px;
+  border: 1px solid #ae91668c;
+  background: #080e11bf;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 500;
+}
+.recovery-trigger svg {
+  width: 16px;
+  height: 16px;
+}
+dialog.window.recovery {
+  position: fixed;
+  margin: auto;
+  max-width: 94vw;
+  color: var(--cream);
+  padding: clamp(18px, 5vw, 28px);
+}
+.recovery::backdrop {
+  background: #03090cb0;
+  backdrop-filter: blur(4px);
+}
+.recovery h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recovery h2 svg,
+.recovery strong,
+.recovery label {
+  color: var(--gold);
+}
+.recovery label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.recovery-input,
+.recovery-output {
+  background: #050c0d;
+  border: 1px solid #65573f;
+  border-radius: 3px;
+  margin-top: 7px;
+}
+.recovery-input {
+  display: flex;
+}
+.recovery-input input {
+  font-size: 16px;
+}
+.recovery-input button {
+  width: 44px;
+  color: var(--gold);
+}
+.recovery-output {
+  padding: 12px 4px;
+}
+.recovery-output code {
+  display: block;
+  margin: auto;
+  max-width: 28ch;
+  font: 600 clamp(13px, 4vw, 18px)/1.7 monospace;
+  word-break: break-all;
+  color: var(--jade);
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.recovery-copy {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 44px;
+  gap: 8px;
+  color: var(--jade);
+  border: 1px solid #397062;
+  background: #17332e;
+  font-weight: 600;
+  font-size: 14px;
+}
+.recovery .gold {
+  height: 50px;
+  margin-top: 8px;
+}
+.recovery p[role='alert'] {
+  color: #ffae85;
+}
+.recovery p[role='status'] {
+  text-align: center;
+  font-size: 13px;
+}
+.creator .job-role {
+  display: none;
+}
+@media (max-width: 800px) {
+  .creator .recovery-trigger {
+    font-size: 12px;
+    padding: 0 9px;
+    min-height: 31px;
+    gap: 4px;
+  }
+  .creator .job-role {
+    display: flex;
+    margin-top: 12px;
+  }
+  .creator .job-role b {
+    flex-shrink: 0;
+  }
+  .creator .job-role span {
+    line-height: 1.5;
+  }
+  .creator .jobs button {
+    min-height: 62px;
+  }
+}
+@media (max-width: 360px) {
+  .creator .recovery-trigger svg {
+    display: none;
+  }
+  .creator .jobs button {
+    font-size: 11px;
+  }
+  .creator .jobs .sealed {
+    width: 11px;
+    height: 11px;
+    top: 3px;
+    right: 3px;
+  }
+}

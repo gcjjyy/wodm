@@ -1,0 +1,105 @@
+.forgePane {
+  margin: 10px 0;
+  padding: 13px;
+  border: 1px solid #aa825557;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #3a3023a1, #161d21c9);
+  color: #eddab1;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+.forgeTop,
+.forgeConfirm,
+.forgeRates,
+.forgeNote,
+.forgeMax {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.forgeTop,
+.forgeRates {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+.forgeTop strong {
+  font-size: 15px;
+  color: var(--cream);
+}
+.forgeTop span {
+  margin-left: auto;
+  color: #eed092;
+}
+.forgeStats {
+  margin: 3px 0 8px;
+  color: #c6cdc6;
+}
+.forgeRates {
+  padding: 7px 0;
+  border-top: 1px solid #c6a56944;
+  border-bottom: 1px solid #c6a56933;
+  justify-content: space-between;
+}
+.forgeRates span:first-child,
+.forgeResult {
+  color: #9ee6c5;
+}
+.forgeRates b,
+.forgeNote svg {
+  color: #ff947c;
+}
+.forgeNote {
+  margin: 9px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #dbc8b5;
+  align-items: flex-start;
+}
+.forgeNote svg {
+  flex: none;
+  margin-top: 2px;
+}
+.forgePane button {
+  min-height: 39px;
+  font-size: 13px;
+  justify-content: center;
+  padding: 7px 9px;
+  border: 1px solid #b0905c;
+  width: 100%;
+  color: var(--cream);
+  background-color: #5a45257a;
+}
+.forgePane .cancelForge {
+  flex: 0 0 60px;
+  background: transparent;
+  border-color: #706957;
+}
+.forgePane .commitForge {
+  color: #ffe6c6;
+  border-color: #bf7956;
+  background-color: #753f2c9e;
+}
+.forgePane .holdForge {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.forgePane .charging {
+  background-image: linear-gradient(#cc733884, #c35d2784);
+  background-repeat: no-repeat;
+  animation: temper 1s linear both;
+}
+.forgeResult {
+  margin-top: 8px;
+  font-size: 12px;
+}
+@keyframes temper {
+  from {
+    background-size: 0 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}

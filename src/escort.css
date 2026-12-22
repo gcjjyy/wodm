@@ -1,0 +1,133 @@
+.hud .escortStatus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  gap: 7px;
+  font-size: 13px;
+  color: #98e2ff;
+  border-color: #54889c;
+  font-variant-numeric: tabular-nums;
+}
+.hud > .escortStatus {
+  position: absolute;
+  top: calc(var(--space) + 147px);
+  left: var(--space);
+}
+.hud .escortStatus[data-ready='true'] {
+  color: var(--jade);
+  border-color: #60b1a1;
+}
+.hud .escortStatus svg {
+  width: 18px;
+  height: 18px;
+}
+.escorts {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--cream);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.escorts h2,
+.escorts p {
+  margin: 0;
+}
+.escorts p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.escorts b {
+  color: var(--gold);
+}
+.escorts small {
+  font-size: 12px;
+}
+.esPaper {
+  display: grid;
+  gap: 6px;
+  background: #061317a6;
+  padding: 14px;
+  border: 1px solid #9bbdbc3b;
+}
+.esPaper > div,
+.esRoster button,
+.escorts label,
+.esActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.esPaper > div:first-child {
+  border-bottom: 1px solid #9bbdbc3b;
+  padding-bottom: 8px;
+  margin-bottom: 2px;
+}
+.esPaper span,
+.esPaper small,
+.esRules {
+  color: #bbc8c5;
+}
+.esPaper progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--jade);
+}
+.esRoster {
+  display: grid;
+  gap: 4px;
+  max-height: 146px;
+  overflow: auto;
+}
+.escorts button,
+.escorts input {
+  min-height: 36px;
+  border: 1px solid #60797685;
+  background: #071619;
+  padding: 7px 11px;
+  font-size: 14px;
+}
+.esRoster button[aria-pressed='true'] {
+  border-color: var(--jade);
+  color: var(--jade);
+  background: #143731;
+}
+.escorts input {
+  width: 90px;
+  color: var(--cream);
+  text-align: right;
+}
+.esActions button {
+  flex: 1;
+}
+.escorts .esPrimary {
+  color: var(--cream);
+  background: #47391d;
+  border-color: #ba9959;
+}
+.esRules {
+  line-height: 1.65;
+}
+.escorts .esWarn {
+  color: #ffb18b;
+}
+.esNotice,
+.escorts .esOk {
+  color: var(--jade);
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .hud > .escortStatus {
+    top: 123px;
+  }
+  .hud:has(.enemy) > .escortStatus {
+    top: 175px;
+  }
+  .hud .escortStatus {
+    font-size: 12px;
+    padding: 7px;
+    gap: 4px;
+  }
+}

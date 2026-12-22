@@ -1,0 +1,97 @@
+.exBallot {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #a08c5e77;
+  font-size: 13px;
+  color: #d0dfd5;
+}
+.exLead,
+.exRoute,
+.exLead strong,
+.exHonors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exLead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 14px 0 8px;
+}
+.exLead strong {
+  font: 700 18px var(--serif);
+  color: var(--cream);
+}
+.exLead b {
+  color: var(--gold);
+}
+.exCurrent {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--jade);
+  background: linear-gradient(90deg, #284f46aa, #1e353323);
+}
+.exCurrent b {
+  color: var(--jade);
+}
+.exRoute {
+  padding: 10px 0;
+  border-bottom: 1px solid #63797148;
+  gap: 12px;
+}
+.exRoute > div {
+  min-width: 0;
+  flex: 1;
+}
+.exRoute > b {
+  font-variant-numeric: tabular-nums;
+  color: var(--cream);
+}
+.exRoute small {
+  display: block;
+}
+.exMeter {
+  margin-top: 6px;
+  height: 3px;
+  background: #111b1d;
+}
+.exMeter i {
+  display: block;
+  background: #79caba;
+  height: 100%;
+  transition: width 0.3s;
+}
+.exBallot button {
+  min-height: 35px;
+  padding: 7px 11px;
+  border-radius: 3px;
+  border: 1px solid #b99b6266;
+  color: var(--cream);
+  background: #cb8f3819;
+  font-size: 12px;
+}
+.exBallot button:enabled:hover {
+  background: #cb8f3838;
+}
+.exHonors {
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+.exHonors span {
+  font-size: 12px;
+  color: #e8d6ad;
+  padding: 3px 8px;
+  background: #c79a5920;
+}
+.exWarn {
+  color: #ffb899;
+}
+@media (max-width: 440px) {
+  .exRoute {
+    gap: 8px;
+  }
+  .exBallot button {
+    padding: 6px 7px;
+  }
+}

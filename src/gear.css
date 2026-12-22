@@ -1,0 +1,396 @@
+.window:has(.gearDesk) {
+  width: min(786px, 96vw);
+  padding: clamp(13px, 2vw, 24px);
+  overflow: hidden;
+}
+.gearDesk {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(92dvh - clamp(26px, 4vw, 48px));
+  font-size: 13px;
+  color: #e8e5da;
+  overflow-wrap: anywhere;
+  gap: 9px;
+}
+.gearDesk > .gearToast,
+.gearTop,
+.gearDesk > nav,
+.gearDesk > .gearLine {
+  flex: none;
+}
+.gearDesk h2 {
+  margin: 0;
+  font: 700 22px var(--serif);
+  color: var(--cream);
+}
+.gearTop,
+.gearTop > span,
+.gearLine,
+.gearChoices,
+.gearDesk nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gearTop,
+.gearLine {
+  justify-content: space-between;
+}
+.gearTop {
+  padding-right: 35px;
+}
+.gearTop > span,
+.gearDesk b,
+.gearDesk summary {
+  color: var(--gold);
+}
+.gearDesk svg {
+  width: 17px;
+  height: 17px;
+}
+.gearDesk p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  color: #ece4d3;
+}
+.gearDesk small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b5c5be;
+}
+.gearDesk em {
+  color: #ffb493;
+  font: inherit;
+}
+.gearDesk button,
+.gearDesk select,
+.gearDesk input {
+  border: 1px solid #736043;
+  color: #ead4a8;
+  background: linear-gradient(140deg, #263335, #101b1e);
+  border-radius: 2px;
+  font: inherit;
+  padding: 6px 9px;
+  gap: 5px;
+  min-height: 37px;
+  min-width: 0;
+}
+.gearDesk select,
+.gearDesk input {
+  background: #0c191b;
+  min-width: 0;
+  width: 100%;
+}
+.gearChoices {
+  flex-wrap: wrap;
+}
+.gearChoices > * {
+  flex: 1 1 auto;
+}
+.gearChoices select,
+.gearChoices input {
+  width: 100px;
+}
+.gearDesk button:enabled:hover {
+  border-color: #d6b168;
+}
+.gearDesk button[aria-pressed='true'] {
+  color: #88f3dc;
+  border-color: #66b7a3;
+  background: linear-gradient(125deg, #1d423e, #112726);
+}
+.gearDesk button.gearCommit {
+  background: linear-gradient(120deg, #ac7843, #fad89b 48%, #be8b4e);
+  border-color: #f0cb8a;
+  color: #241b0d;
+  font-weight: 800;
+}
+.gearDesk nav button {
+  flex: 1;
+  min-height: 41px;
+}
+.gearContent {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  scrollbar-color: #655539 #101719;
+}
+.gearSplit,
+.gearOffers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 15px;
+}
+.gearOffers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.gearSplit > section,
+.gearRack,
+.gearCard,
+.gearDetail,
+.gearForge,
+.gearStarter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gearSplit > section:has(.gearDetail) {
+  align-self: start;
+  position: sticky;
+  top: 0;
+}
+.gearWear {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.gearDesk button.gearRow {
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 48px;
+  text-align: left;
+  padding: 5px;
+  line-height: 1.35;
+  color: #ded9c6;
+  border-color: #4a4838;
+}
+.gearRow > span:nth-child(2) {
+  flex: 1;
+}
+.gearRow strong {
+  font-weight: 600;
+}
+.gearRow small {
+  font-size: 11px;
+}
+.gearDesk .gearRow[aria-pressed='true'] {
+  border-color: var(--jade);
+}
+.gearGlyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  aspect-ratio: 1;
+  color: #d9d7c9;
+  border: 1px solid #5d6564;
+  box-shadow: inset 0 0 0 2px #0d171982;
+  background: radial-gradient(ellipse at bottom, #5a5645, #111b1a);
+}
+.gearGlyph svg,
+.gearStarter > svg {
+  width: 21px;
+  height: 21px;
+}
+.gearTier1 {
+  color: #a9fae1;
+  background: radial-gradient(ellipse at bottom, #2e675d, #132127);
+  border-color: #5c967c;
+}
+.gearTier2 {
+  color: #f3d898;
+  background: radial-gradient(ellipse at bottom, #906528, #1c1d1c);
+  border-color: #b58a45;
+}
+.gearTier3 {
+  color: #edc4fa;
+  background: radial-gradient(ellipse at bottom, #844d82, #171e25);
+  border-color: #b682bb;
+}
+.gearTierNone {
+  opacity: 0.48;
+  background: transparent;
+}
+.gearCard,
+.gearDetail,
+.gearStarter {
+  background: linear-gradient(135deg, #152a2d, #0c161b);
+  padding: 12px;
+  border: 1px solid #5e543e;
+}
+.gearDetail {
+  border-color: #8b7147;
+  box-shadow: inset 0 0 0 3px #0c1719;
+}
+.gearDetail b {
+  color: #ffe2a8;
+}
+.gearStarter {
+  min-height: 225px;
+  justify-content: center;
+  text-align: center;
+  align-items: center;
+  padding: 20px;
+  gap: 15px;
+}
+.gearStarter > svg {
+  color: #d5ad65;
+  width: 40px;
+  height: 40px;
+}
+.gearStarter button {
+  width: 100%;
+}
+.gearForge {
+  border-top: 1px solid #514936;
+  padding-top: 9px;
+}
+.gearDesk button.gearRisk {
+  touch-action: none;
+  user-select: none;
+  border-color: #bb7955;
+  color: #ffcdab;
+  background: #421f1c;
+}
+.gearDesk button.gearHolding {
+  background: linear-gradient(#8b3a29, #ae4933) no-repeat #421f1c;
+  animation: gearHold 1s linear both;
+}
+@keyframes gearHold {
+  from {
+    background-size: 0 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+.gearPrice summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.gearPrice small {
+  margin-top: 6px;
+}
+.gearMaterial > span {
+  flex: 1;
+}
+.gearMaterial button {
+  flex: 0 0 30%;
+  font-size: 12px;
+}
+.gearToast {
+  border-top: 1px solid #534b33;
+  padding-top: 9px;
+  color: var(--jade);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 660px) {
+  .gearSplit,
+  .gearOffers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .gearSplit > section:has(.gearDetail),
+  .gearSplit > section:has(.gearStarter) {
+    position: static;
+    order: -1;
+  }
+  .gearRack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .gearStarter {
+    min-height: 130px;
+    padding: 12px;
+  }
+  .gearStarter > svg {
+    display: none;
+  }
+  .gearDesk nav {
+    gap: 4px;
+  }
+  .gearDesk nav button {
+    flex-direction: column;
+    padding: 4px;
+    font-size: 12px;
+    gap: 2px;
+  }
+  .gearRow strong {
+    font-size: 12px;
+  }
+  .gearDesk h2 {
+    font-size: 18px;
+  }
+  .gearDesk .gearLine {
+    flex-wrap: wrap;
+  }
+  .gearDesk button.gearRow {
+    gap: 5px;
+  }
+  .gearGlyph {
+    width: 26px;
+  }
+  .gearDesk .gearGlyph svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-height: 620px) {
+  .gearSplit > section:has(.gearDetail) {
+    position: static;
+  }
+}
+.gearTier4 {
+  color: #91e9de;
+  border-color: #4c9e95;
+  background: #103233;
+}
+.archiveFile {
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+  border-left: 3px solid;
+  background: linear-gradient(115deg, #163033, #101d20);
+}
+.archiveFile b {
+  font: bold 16px monospace;
+  letter-spacing: 1px;
+}
+.archiveFile .onlineSet {
+  color: #7fe1bf;
+}
+.archiveParts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.archiveParts button {
+  display: grid;
+  justify-items: center;
+}
+.archiveDesk .gearDetail {
+  padding: 12px;
+}
+@media (max-width: 660px) {
+  .archiveDesk.gearSplit > section:has(.gearDetail) {
+    order: 1;
+  }
+  .archiveDesk .archiveFile {
+    padding: 9px;
+  }
+  .archiveDesk .archiveParts button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .archiveDesk .gearGlyph {
+    display: none;
+  }
+}
+.gearDetail .gearLine {
+  flex-wrap: wrap;
+}
+.gearDetail button.findMat {
+  font-size: 12px;
+  color: #8dedcd;
+  padding: 6px;
+}

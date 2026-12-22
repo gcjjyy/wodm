@@ -1,0 +1,365 @@
+.game .window:has(.fieldPanel) {
+  width: min(570px, 96vw);
+}
+.fieldHead,
+.fieldRow,
+.fieldCoop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+}
+.fieldHead {
+  font-size: 14px;
+  color: #edd39f;
+}
+.fieldHead span {
+  overflow-wrap: anywhere;
+}
+.fieldHead > b {
+  white-space: nowrap;
+}
+.fieldTabs,
+.dyeGrid,
+.fieldBadges {
+  display: grid;
+  gap: 5px;
+  margin: 14px 0;
+  grid-template-columns: repeat(4, 1fr);
+}
+.fieldPanel button,
+.fieldHUD button,
+.fieldCoop button,
+.nav button.fieldStop {
+  padding: 8px 6px;
+  color: #e9d6b0;
+  font-size: 13px;
+  border: 1px solid #796542;
+  min-height: 36px;
+  border-radius: 3px;
+  background: linear-gradient(#242b2c, #15191a);
+}
+.fieldPanel .fieldBtn {
+  width: 100%;
+  margin: 6px 0;
+}
+.fieldPanel button:hover,
+.fieldHUD button:hover,
+.fieldCoop button:hover {
+  border-color: #f6bf64;
+}
+.fieldPanel button[aria-pressed='true'],
+.fieldPanel button.gold {
+  color: #281b0c;
+  background: linear-gradient(120deg, #f4d397, #c5995a);
+  font-weight: 700;
+}
+.fieldPanel small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #9cb4b5;
+}
+.fieldPanel .inline {
+  display: inline;
+}
+.fieldPanel h3 {
+  margin: 18px 0 6px;
+}
+.fieldHead .gold {
+  margin: 0;
+  width: auto;
+  flex: 1;
+}
+.fieldRow {
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid #9f845434;
+}
+.fieldRow > div {
+  flex: 1;
+}
+.fieldRow strong {
+  color: #e7d9b7;
+  font-size: 14px;
+}
+.fieldBoss strong {
+  color: #f5cb88;
+}
+.fieldBoss button {
+  color: #f3d398;
+}
+.fieldPanel button:disabled {
+  opacity: 0.5;
+}
+.fieldRow b {
+  min-width: 22px;
+  text-align: center;
+  color: #bce0d7;
+}
+.fieldRow svg,
+.fieldHUD svg {
+  height: 16px;
+  width: 16px;
+}
+.fieldRow > button {
+  min-width: 36px;
+}
+.fieldHead.preview {
+  background: #2036337a;
+  justify-content: center;
+  padding: 9px;
+  color: #afe5d7;
+  font-size: 13px;
+}
+.fieldHead.preview svg {
+  width: 16px;
+  flex-shrink: 0;
+}
+.fieldBadges {
+  grid-template-columns: 1fr 1fr;
+}
+.fieldBadges button {
+  flex-direction: column;
+  gap: 1px;
+}
+.dyeGrid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.dyeGrid i {
+  width: 17px;
+  height: 17px;
+  box-shadow:
+    inset 1px 1px #fff7,
+    inset -1px -1px #0009;
+  transform: rotate(45deg) scale(0.75);
+}
+.fieldFeed {
+  font-size: 12px;
+  color: #aaccc8;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+.fieldCoop {
+  padding: 8px 40px 8px 10px;
+  font-size: 13px;
+  background: #2c3c38;
+  color: #c5e4da;
+}
+.fieldCoop button {
+  flex-shrink: 0;
+}
+.fieldHUD {
+  position: absolute;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 105px;
+  color: #faeac1;
+  padding: 6px 10px;
+  max-width: 95vw;
+  z-index: 3;
+  width: max-content;
+  font-size: 14px;
+}
+.fieldAlert {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.5;
+  padding: 6px 18px;
+}
+.fieldAlert.hit {
+  background: #3c1715ed;
+  border-color: #f48865;
+}
+.fieldAlert.hit b {
+  color: #ffa086;
+}
+.fieldAlert.safe {
+  color: #aff5ec;
+  border-color: #58bdae;
+}
+.fieldHUD button {
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.nav button.fieldStop {
+  justify-content: center;
+  border-color: #cd8e5b;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px;
+}
+@media (max-width: 760px) {
+  .fieldHUD {
+    top: 165px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .fieldHead {
+    font-size: 12px;
+  }
+  .fieldPanel small {
+    font-size: 11px;
+  }
+  .fieldRow {
+    gap: 4px;
+  }
+  .fieldTabs {
+    gap: 3px;
+  }
+  .fieldTabs button {
+    padding: 6px 1px;
+    font-size: 12px;
+    letter-spacing: -0.5px;
+  }
+  .fieldRow > button {
+    min-width: 31px;
+  }
+}
+@media (max-height: 520px) {
+  .fieldHUD {
+    top: 95px;
+    font-size: 11px;
+  }
+  .fieldAlert {
+    padding: 4px 10px;
+  }
+}
+.readingOptions {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #071416;
+  border: 1px solid #a38a514f;
+}
+.readingOptions label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  font-size: 14px;
+  color: #e7daba;
+}
+.readingOptions select {
+  padding: 5px;
+  color: #dce4d1;
+  background: #192729;
+  border: 1px solid #9f895d;
+}
+.readingOptions input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: #d6a55c;
+}
+.game.contrast .glass,
+.game.contrast .window,
+.game.contrast .speech-bubble {
+  background: #030b0e;
+  border-color: #edce92;
+  color: #fff9ec;
+}
+.game.contrast .window :where(p, small),
+.game.contrast .history,
+.game.contrast .tag {
+  color: white;
+  text-shadow: 0 1px 2px #000;
+}
+.game.contrast .window button:disabled {
+  opacity: 0.7;
+}
+.game.contrast .window button:enabled {
+  border-color: #eacf8a;
+}
+.game.contrast .fieldAlert.hit {
+  border: 2px solid #ffb791;
+}
+.game.calm .hud *,
+.game.calm .speech-bubble {
+  transition: none !important;
+  animation: none !important;
+}
+.game.largePrint .window {
+  zoom: var(--text-scale);
+  max-width: calc(97vw / var(--text-scale)) !important;
+  max-height: calc(94dvh / var(--text-scale)) !important;
+  overflow: auto;
+}
+.game.largePrint .speech-bubble,
+.game.largePrint .history {
+  font-size: calc(13px * var(--text-scale));
+}
+@media (max-width: 640px) {
+  .game.largePrint .window {
+    padding: 13px 11px;
+  }
+  .game.largePrint .window h2 {
+    font-size: 17px;
+    padding-right: 24px;
+  }
+  .game.largePrint .window .exit {
+    position: sticky;
+    float: right;
+    top: 1px;
+    right: 0;
+    margin-left: -26px;
+    z-index: 10;
+    background: #0b151a;
+  }
+}
+.jobTrack,
+.routeList {
+  background: #071917b8;
+  border: 1px solid #496962;
+  padding: 10px 12px;
+  margin: 10px 0;
+  color: #dcbd80;
+  font-size: 13px;
+}
+.jobTrack progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #7bdcca;
+}
+.jobTrack p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+.routeList b,
+.routeList summary {
+  display: block;
+  margin: 4px 0;
+}
+.routeList button,
+.hud button.roadCross {
+  font-size: 13px;
+  color: #a9f8dc;
+  padding: 9px;
+  background: #133536;
+  border: 1px solid #346058;
+  margin: 3px;
+  cursor: pointer;
+}
+.routeList summary {
+  cursor: pointer;
+}
+.hud button.roadCross {
+  position: absolute;
+  left: 50%;
+  top: 65%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  z-index: 2;
+}
+.game .pointAim {
+  color: #83e7ce;
+  padding: 4px 8px;
+  border: 1px solid #407b71;
+  font-size: 12px;
+}
