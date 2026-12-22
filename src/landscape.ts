@@ -128,11 +128,15 @@ export function landscape(scene: T.Scene, start: number) {
     for (const id of tiles.keys()) load(id)
     return load(z)
   }
-  function draw(p: Point, time: number, count: number) {
+  const frustum = new T.Frustum(),
+    clip = new T.Matrix4(),
+    bounds = new T.Box3()
+  function draw(p: Point, time: number, count: number, camera: T.PerspectiveCamera) {
     if (!land(current)) {
       tiles.get(current)!.userData.update?.(time)
       return
     }
+    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const base = origin(current),
       x = p.x + base.x,
       z = p.z + base.z
@@ -160,14 +164,24 @@ export function landscape(scene: T.Scene, start: number) {
       fog.color.add(color.copy(colors[id]).multiplyScalar(weight))
       total += weight
       const group = tiles.get(id)
+      const ox = a.x - base.x,
+        oz = a.z - base.z
+      bounds.min.set(ox - 25, -4, oz - 25)
+      bounds.max.set(ox + 25, 18, oz + 25)
+      const visible = id === current || frustum.intersectsBox(bounds)
       if (group) {
-        if (distance < 50) {
+        group.visible = visible
+        if (visible && distance < 50) {
           group.userData.update?.(time)
           group.userData.updateExhibits?.(count)
         }
-      } else if (distance < nearest) {
-        missing = id
-        nearest = distance
+      } else {
+        // Prefer visible terrain, but warm the entire range for fast camera turns.
+        const priority = distance + (visible || distance < 23 ? 0 : 240)
+        if (priority < nearest) {
+          missing = id
+          nearest = priority
+        }
       }
     }
     fog.color.multiplyScalar(1 / Math.max(1, total)).lerp(color.setHex(0xbad9e9), 0.68)

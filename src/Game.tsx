@@ -1,3 +1,5 @@
+import { relayAt, inRelay } from '../shared/relays'
+import { Relay } from './Relay'
 import { routeAcross, borders, nearEdge } from '../shared/continent'
 import { campState, canCamp, nextDuty } from '../shared/camp'
 import { Booth, Camp, type Walk } from './Atlas'
@@ -387,6 +389,12 @@ export default function Game({ view: v, send: write, quit }: Props) {
       else aimAt(undefined)
       return
     }
+    if (id === 'relay-' + m.zone && relayAt(m)) {
+      const r = relayAt(m)
+      if (!inRelay(m)) return walk({ ...r, z: r.z + 1.6 })
+      send({ type: 'stop' })
+      return P('relay')
+    }
     if (id === 'booth') {
       send({ type: 'stop' })
       P('booth')
@@ -531,6 +539,11 @@ export default function Game({ view: v, send: write, quit }: Props) {
       if (k === 'q') latest.current.drink()
       if (k === 'e' && v.me.field?.practice === undefined) {
         const b = v.me
+        if (inRelay(b)) {
+          latest.current.send({ type: 'stop' })
+          P('relay')
+          return
+        }
         const gate = nearRoad(b, v.ballot.active, v.now)
         if (gate) {
           setRoute({ zone: gate.zone, op: 'road' })
@@ -789,6 +802,10 @@ export default function Game({ view: v, send: write, quit }: Props) {
             <button className="fieldStop glass walking" onClick={() => send({ type: 'stop' })}>
               {walking} · 이동 중지
             </button>
+          ) : inRelay(m) ? (
+            <button className="fieldStop glass" onClick={() => choose('relay-' + m.zone)}>
+              {relayAt(m).name} · 조사와 휴식 [E]
+            </button>
           ) : tracking && tracking.zone === m.zone ? (
             <div className="trackResource">
               <button
@@ -979,6 +996,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
                   <Bestiary view={v} send={send} travel={requestTravel} close={() => P('')} />
                 )}
                 {panel === 'board' && <Board view={v} send={send} close={() => P('')} />}
+                {panel === 'relay' && <Relay {...controls} walk={walk} />}
                 {panel === 'camp' && <Camp {...controls} walk={walk} />}
                 {panel === 'booth' && (
                   <Booth view={v} send={send} walk={walk} personal={() => P('personal')} />

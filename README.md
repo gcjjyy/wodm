@@ -1,4 +1,4 @@
-# 월드오브도스박물관 0.13 · 사라진 여덟 이름
+# 월드오브도스박물관 0.14 · 사라진 여덟 이름
 
 [게임 열기](https://wodm.gcjjyy.dev/) · [야간 수장원 현장 수첩](docs/WODM-Fieldbook.md)
 
@@ -17,6 +17,14 @@ npm start
 ```
 
 [로컬 게임](http://127.0.0.1:8823/)을 열어 새 계정을 만든다. 로컬 월드는 빈 상태에서 시작한다. 운영 계정과 저장 데이터는 포함하지 않는다.
+
+## 야외 유적과 휴식처
+
+부팅 정원에 들어가 **M → 주변 지도 → 새싹 우물 → 걷기**를 누른다. 도착하면 **기록 복원**으로 첫 글자를 찾는다. 유적 이름을 직접 클릭해도 걸어간다. 3m 안에서는 E로 조사한다.
+
+- 지상 필드마다 유적이 한 곳씩 있다. 순서와 관계없이 한 곳당 50 Cr을 받고, `AUTOEXEC.BAT` 여덟 글자를 모두 모으면 500 Cr을 추가로 받는다. 보상은 캐릭터별로 한 번이다.
+- **대륙 지도** 아래의 기록에서 복원한 글자를 누르면 그 자리에 남겨진 이야기를 읽을 수 있다.
+- 전투와 운반을 마치면 유적에서 HP와 MP를 모두 회복할 수 있다. 모든 유적이 60초의 대기 시간을 공유한다. 분쟁 지역의 휴식처에서도 다른 플레이어가 공격할 수 있다.
 
 ## 사라진 여덟 이름
 
@@ -207,6 +215,7 @@ PORT=8824 WODM_DIST=dist-next WODM_DATA="$(mktemp -d)" npm start
 export CHROME_BIN="$HOME/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
 npm run test:contents
 WODM_ALL_BOSSES=1 xvfb-run -a node --import tsx tests/contents-browser.cjs
+xvfb-run -a node tests/relay-browser.cjs
 npm run test:controls
 npm run test:speech
 npm run test:journey

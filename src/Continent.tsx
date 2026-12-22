@@ -1,3 +1,4 @@
+import { Journal } from './Relay'
 import { useState } from 'react'
 import { isPvP, zones } from '../shared/catalog'
 import { areas } from '../shared/expedition'
@@ -67,6 +68,7 @@ export function Continent({ view: v, march }: { view: View; march: (zone: number
       <button className="gold" disabled={!route.length || !!deny} onClick={() => march(target)}>
         {deny ? '이동 제한 중' : route.length ? zones[target] + '까지 걸어가기' : '현재 지역'}
       </button>
+      <Journal b={b} focus={target || b.zone || 1} key={target} />
     </section>
   )
 }

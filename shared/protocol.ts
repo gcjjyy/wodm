@@ -52,6 +52,7 @@ export interface Self extends Entity {
   quests?: import('./expedition').QuestState
 
   traitAt?: number
+  combatUntil?: number
   pvpUntil?: number
   detainedUntil?: number
   job: number

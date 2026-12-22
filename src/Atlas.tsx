@@ -1,3 +1,4 @@
+import { relayAt, recovered } from '../shared/relays'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { zones, npcs } from '../shared/catalog'
 import { patrol, resident, townsfolk, villageBlocks } from '../shared/town'
@@ -40,6 +41,13 @@ export function LocalMap({ view: v, send, act, walk }: Controls & { walk: Walk }
   npcs.forEach((n, i) => {
     if (n.zone === z) list.push({ ...n, name: n.name + ' · ' + n.role, open: 'npc' + i })
   })
+  const relay = relayAt(b)
+  if (relay)
+    list.push({
+      ...relay,
+      z: relay.z + 1.6,
+      name: relay.name + (recovered(b, z) ? ' · 휴식' : ' · 유적 복원'),
+    })
   if (canCamp(z)) list.push({ ...campSite, name: campNames[z - 1] + ' · 보급', open: 'camp' })
   for (const p of seasonPoints(z, v.festival)) list.push({ ...p, open: 'season' })
   for (const r of roads(z, v.ballot.active, v.now)) list.push({ ...r, open: 'road-' + r.zone })

@@ -1,3 +1,4 @@
+import { inRelay, relayAt, recovered, fragmentReward, fileReward, recoveryDelay } from '../shared/relays.js'
 import { land, offset, span, borders, crossingAt, type Border } from '../shared/continent.js'
 import { advanceDuty, buyAtBooth, campAction, campKill } from './camp.js'
 import { Drive, drivePattern } from './drive.js'
@@ -357,6 +358,7 @@ export class World {
       redUntil: p.redUntil,
       slowUntil: p.slowUntil,
       hasteUntil: p.hasteUntil,
+      combatUntil: p.combatUntil,
       pvpUntil: p.pvpUntil,
       detainedUntil: p.detainedUntil,
     }
@@ -653,6 +655,31 @@ export class World {
     if (!validField(cmd)) return
     const b = p.body,
       f = (b.field ??= {})
+    if (cmd.op === 'decode' || cmd.op === 'rest') {
+      if (cmd.zone !== b.zone || !inRelay(b)) return tell(p, '유적에서 3m 안으로 다가가세요.')
+      if (cmd.op === 'decode') {
+        if (recovered(b, b.zone)) return
+        f.fragments = (f.fragments ?? 0) | (1 << (b.zone - 1))
+        const complete = f.fragments === 255
+        const credits = fragmentReward + (complete ? fileReward : 0)
+        b.credits += credits
+        return tell(
+          p,
+          (complete ? 'AUTOEXEC.BAT 복원 완료' : relayAt(b).name + ' · ' + relayAt(b).letter + ' 복원') +
+            ' · +' +
+            credits +
+            ' Cr',
+        )
+      }
+      if (b.carrying || Math.max(p.combatUntil, p.pvpUntil, p.detainedUntil) > this.now)
+        return tell(p, '전투와 운반을 마쳐야 쉴 수 있습니다.')
+      if ((f.restedUntil ?? 0) > this.now || (b.hp >= b.maxHp && b.mp >= b.maxMp)) return
+      f.restedUntil = this.now + recoveryDelay
+      stop(p)
+      b.hp = b.maxHp
+      b.mp = b.maxMp
+      return tell(p, '유적에서 쉬었습니다. HP와 MP를 모두 회복했습니다.')
+    }
     if (cmd.op === 'frontier') {
       const exit = borders[b.zone]?.find(
         (e) => e.to === cmd.zone && e.warn && e.dx * b.x + e.dz * b.z >= 20.99,

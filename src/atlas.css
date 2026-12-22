@@ -220,3 +220,59 @@
     max-width: 90%;
   }
 }
+.relayJournal {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  background: #081719;
+  border: 1px solid #385651;
+  padding: 14px;
+  border-radius: 6px;
+}
+.relayJournal > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.relayJournal strong,
+.relayJournal .restored {
+  color: var(--jade);
+  font: 600 16px monospace;
+  letter-spacing: 1px;
+}
+.relayJournal .restored {
+  font-size: 13px;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+.relayJournal p {
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 0;
+  color: #d5dfd9;
+}
+.relayJournal b {
+  color: var(--gold);
+}
+.window .relayJournal button {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 2px;
+  font: 600 16px monospace;
+  color: var(--jade);
+  background: #102526;
+  border: 1px solid #335751;
+}
+.window .relayJournal button[aria-pressed='true'] {
+  color: #ffe09a;
+  background: #3b3020;
+  border-color: #c8a25d;
+}
+.relayPanel small,
+.relayJournal small {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #abc2be;
+}

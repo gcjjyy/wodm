@@ -1,3 +1,4 @@
+import { relays } from '../shared/relays'
 import { bazaar, booth, nextDuty, canCamp, campSite, campNames } from '../shared/camp'
 import { nightWatch, townsfolk, resident, patrol } from '../shared/town'
 import { driveModel } from './driveModels'
@@ -21,7 +22,7 @@ import type { View, Entity, Cmd } from '../shared/protocol'
 import { villager, civicRole, actor, beast, animate } from './actors'
 import type { CameraRig } from './camera'
 import { PatrolClock, RemoteMotion, type LocalMotion } from './movement'
-import { environmentTint, diskMarker } from './environment'
+import { environmentTint, diskMarker, relayMarker } from './environment'
 import { fit, dispose, renderer, chime } from './visual'
 import './speech.css'
 
@@ -198,6 +199,18 @@ export default function Scene(props: Props) {
             ]
           : [],
       )
+      const site = relays[zone - 1]
+      if (site)
+        still.push({
+          x: site.x,
+          z: site.z,
+          name: site.name + ' · 유적',
+          id: 'relay-' + zone,
+          level: 0,
+          hp: 1,
+          maxHp: 1,
+          angle: 0,
+        })
       if (canCamp(zone))
         still.push({
           ...campSite,
@@ -285,6 +298,7 @@ export default function Scene(props: Props) {
     )
     function add(b: Entity) {
       const isDisk =
+        b.id.startsWith('relay-') ||
         b.id === 'inspection' ||
         b.id.startsWith('camp-') ||
         b.id.startsWith('road-') ||
@@ -300,24 +314,32 @@ export default function Scene(props: Props) {
       const figure =
         role !== undefined
           ? villager(role, role < 6 && nightWatch(current.current.view.now))
-          : b.id.startsWith('camp-')
-            ? tent()
-            : isDisk
-              ? b.id.startsWith('road-')
-                ? roadSign()
-                : diskMarker(b.id === 'deliver')
-              : b.variant != null
-                ? zone === 18
-                  ? driveModel(b.variant)
-                  : b.boss && zone !== 17
-                    ? bossFigure(
-                        Math.max(
-                          0,
-                          areas.findIndex((a) => a.boss === b.name),
-                        ),
-                      )
-                    : beast(b.variant)
-                : actor(b.race!, b.job!, b.dye === undefined ? undefined : dyeColors[b.dye], b.outfit, b.look)
+          : b.id.startsWith('relay-')
+            ? relayMarker(Number(b.id.slice(6)))
+            : b.id.startsWith('camp-')
+              ? tent()
+              : isDisk
+                ? b.id.startsWith('road-')
+                  ? roadSign()
+                  : diskMarker(b.id === 'deliver')
+                : b.variant != null
+                  ? zone === 18
+                    ? driveModel(b.variant)
+                    : b.boss && zone !== 17
+                      ? bossFigure(
+                          Math.max(
+                            0,
+                            areas.findIndex((a) => a.boss === b.name),
+                          ),
+                        )
+                      : beast(b.variant)
+                  : actor(
+                      b.race!,
+                      b.job!,
+                      b.dye === undefined ? undefined : dyeColors[b.dye],
+                      b.outfit,
+                      b.look,
+                    )
       const group = new T.Group()
       if (b.id.startsWith('road-') && land(zone)) figure.scale.setScalar(0.7)
       if (b.boss) figure.scale.multiplyScalar(1.65)
@@ -559,6 +581,9 @@ export default function Scene(props: Props) {
       }
     }
     const patrolClock = new PatrolClock()
+    const maxRatio = engine.getPixelRatio()
+    let sampleStart = 0,
+      sampled = 0
     function draw(t: number) {
       frame = requestAnimationFrame(draw)
       const v = current.current.view
@@ -707,7 +732,22 @@ export default function Scene(props: Props) {
         }
         placeSpeech(active, w, h, controls)
       }
-      terrain.draw(p, t / 1000, countExhibits(v.me))
+      // Adapt only the 3D framebuffer. HUD, touch coordinates and projection stay in CSS pixels.
+      if (!sampleStart || t - sampleStart > 3000) {
+        sampleStart = t
+        sampled = 0
+      }
+      sampled++
+      if (t - sampleStart >= 1500) {
+        const ms = (t - sampleStart) / sampled,
+          ratio = engine.getPixelRatio()
+        const next =
+          ms > 45 ? Math.max(0.75, ratio - 0.25) : ms < 21 ? Math.min(maxRatio, ratio + 0.125) : ratio
+        if (next !== ratio) engine.setPixelRatio(next)
+        sampleStart = t
+        sampled = 0
+      }
+      terrain.draw(p, t / 1000, countExhibits(v.me), cam)
       seasonal.sync(v)
       community.sync(v)
       engine.render(scene, cam)

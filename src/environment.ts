@@ -2965,3 +2965,59 @@ function expedition(s: Stage) {
       }
     }
 }
+
+// Each ruined terminal has a distinct pattern of broken pillars and a floating disk.
+export function relayMarker(zone: number) {
+  const g = new T.Group(),
+    body = new Batch(true),
+    lit = new Batch(),
+    disk = new T.Group()
+  const tint = [0x76ffce, 0xff9955, 0x6acbff, 0x8eadff, 0xf6d777, 0xff7475, 0xe8aeff, 0xffeba7][zone - 1]
+  for (const [y, r, h, col] of [
+    [0.06, 1.45, 0.15, stone],
+    [0.16, 1.17, 0.09, gold],
+    [0.28, 0.85, 0.2, iron],
+    [0.47, 0.61, 0.3, stone],
+    [0.65, 0.72, 0.08, gold],
+  ]) {
+    body.add(barrel, 0, y, 0, r, h, r, col)
+  }
+  lit.add(barrel, 0, 0.71, 0, 0.59, 0.05, 0.59, tint)
+  for (let i = 0; i < 5; i++) {
+    const a = (i - 2) * 0.76,
+      x = Math.sin(a) * 1.33,
+      z = -Math.cos(a) * 1.33
+    const levels = 1 + ((zone * 3 + i * 5 + i * i) % 4)
+    for (let j = 0; j < levels; j++) {
+      body.add(cube, x, 0.33 + 0.38 * j, z, 0.4, 0.35, 0.4, j % 2 ? stone : 0x777165, euler(0, -a))
+    }
+    const y = 0.17 + 0.38 * levels
+    body.add(cube, x, y, z, 0.53, 0.12, 0.53, gold, euler(0, -a))
+    lit.add(orb, x, y + 0.14, z, 0.1, 0.14, 0.1, tint)
+  }
+  const casing = new Batch(true),
+    label = new Batch()
+  casing.add(cube, 0, 0, 0, 0.78, 0.78, 0.14, 0x17253c)
+  casing.add(cube, 0, 0.2, 0, 0.52, 0.31, 0.16, 0xa9bbc5)
+  casing.add(cube, 0.13, 0.2, 0, 0.09, 0.2, 0.18, iron)
+  label.add(cube, 0, -0.18, 0, 0.58, 0.32, 0.16, tint)
+  for (let i = 0; i < 3; i++)
+    if ((zone - 1) & (1 << i)) casing.add(cube, (i - 1) * 0.15, -0.18, 0, 0.08, 0.16, 0.18, iron)
+  for (const [batch, root] of [
+    [body, g],
+    [casing, disk],
+  ] as const)
+    batch.finish(root, new T.MeshLambertMaterial({ vertexColors: true }))
+  for (const [batch, root] of [
+    [lit, g],
+    [label, disk],
+  ] as const)
+    batch.finish(root, new T.MeshBasicMaterial({ vertexColors: true }))
+  g.add(disk)
+  disk.position.y = 1.35
+  g.userData.update = (t: number) => {
+    disk.position.y = 1.35 + 0.09 * Math.sin(t * 2)
+    disk.rotation.y = t * 0.9
+  }
+  return g
+}

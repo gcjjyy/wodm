@@ -55,6 +55,8 @@ export const respecPrice = (b: Self, stats: Stats) =>
 export const statPoints = (level: number) => Math.min(20, Math.floor(level / 5) * 2)
 export type Channel = { op: 'rescue' | 'return'; id: string; until: number }
 export interface FieldState {
+  fragments?: number
+  restedUntil?: number
   camp?: import('./camp').CampState
   legacyLevel?: number
   rank?: number
@@ -81,6 +83,7 @@ export type FieldCmd = { type: 'field' } & (
   | { op: 'road' | 'express'; zone: number }
   | { op: 'booth'; slot: number }
   | { op: 'inspect'; zone: number; step: number }
+  | { op: 'decode' | 'rest'; zone: number }
   | { op: 'frontier'; zone: number }
   | { op: 'graduate' }
   | { op: 'enlist' | 'collect'; zone: number }
@@ -116,6 +119,9 @@ export function validField(c: any): c is FieldCmd {
     c.text.length <= 90 &&
     !/[\p{C}\u2028\u2029]/u.test(c.text)
   switch (c.op) {
+    case 'decode':
+    case 'rest':
+      return Number.isInteger(c.zone) && c.zone >= 1 && c.zone <= 8
     case 'booth':
       return c.slot === 1 || c.slot === 2
     case 'inspect':
