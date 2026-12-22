@@ -2,6 +2,7 @@ import { relays } from '../shared/relays'
 import { bazaar, booth, nextDuty, canCamp, campSite, campNames } from '../shared/camp'
 import { nightWatch, townsfolk, resident, patrol } from '../shared/town'
 import { driveModel } from './driveModels'
+import { level } from './wilderness'
 import { land, offset, borders } from '../shared/continent'
 import { landscape } from './landscape'
 import { roads } from '../shared/journey'
@@ -272,21 +273,29 @@ export default function Scene(props: Props) {
       if (choice && !current.current.ground)
         return current.current.choose(choice.startsWith('camp-') ? 'camp' : choice)
       ray.setFromCamera(new T.Vector2((x / bounds.width) * 2 - 1, 1 - (y / bounds.height) * 2), cam)
-      const pt = ray.ray.intersectPlane(floor, new T.Vector3())
-      if (!pt) return
-      const edges = current.current.ground ? [] : (borders[zone] ?? [])
-      const px = T.MathUtils.clamp(
-          pt.x,
-          edges.some((e) => e.dx < 0) ? -40 : -21,
-          edges.some((e) => e.dx > 0) ? 40 : 21,
-        ),
-        pz = T.MathUtils.clamp(
-          pt.z,
-          edges.some((e) => e.dz < 0) ? -40 : -21,
-          edges.some((e) => e.dz > 0) ? 40 : 21,
-        )
+      const pt = new T.Vector3()
+      if (land(zone)) {
+        let lo = 0,
+          hi = 0
+        while (hi < 350) {
+          hi += 1
+          ray.ray.at(hi, pt)
+          if (pt.y <= level(zone, pt.x, pt.z)) break
+          lo = hi
+        }
+        if (hi >= 350) return
+        for (let i = 0; i < 10; i++) {
+          const mid = (lo + hi) / 2
+          ray.ray.at(mid, pt)
+          if (pt.y > level(zone, pt.x, pt.z)) lo = mid
+          else hi = mid
+        }
+      } else if (!ray.ray.intersectPlane(floor, pt)) return
+      const limit = land(zone) ? 350 : 21
+      const px = T.MathUtils.clamp(pt.x, -limit, limit),
+        pz = T.MathUtils.clamp(pt.z, -limit, limit)
       if (current.current.ground) return current.current.ground({ x: px, z: pz })
-      dest.position.set(px, 0.09, pz)
+      dest.position.set(px, level(zone, px, pz) + 0.09, pz)
       destTime = performance.now()
       current.current.send({ type: 'move', x: px, z: pz })
     }
@@ -473,7 +482,7 @@ export default function Scene(props: Props) {
           job: 6,
           look: '220010',
         })
-      if ((zone === 0 || zone === 1) && v.me.field?.practice === undefined)
+      if (zone === 0 && v.me.field?.practice === undefined)
         townsfolk.forEach((_, i) => {
           const q = patrol(i, v.now),
             x = q.x + offset(zone, 0).x
@@ -513,7 +522,7 @@ export default function Scene(props: Props) {
         if (!b.attackAt || v.now - b.attackAt > 450 || models.get(b.id)?.data.attackAt === b.attackAt)
           continue
         const target = b.hitId ? bodies.find((q) => q.id === b.hitId) || models.get(b.hitId)?.data : undefined
-        if (!current.current.calm && (target || b.effect)) effects.trigger(b, target, b.effect)
+        if (!current.current.calm && (target || b.effect)) effects.trigger(b, target, b.effect, zone)
       }
       for (const [id, m] of models)
         if (
@@ -622,7 +631,7 @@ export default function Scene(props: Props) {
         const d = Math.hypot(p.x - b.x, p.z - b.z)
         if (b.id.startsWith('walker-')) {
           const pose = patrol(Number(b.id.slice(7)), townTime)
-          p.set(pose.x + offset(zone, 0).x, 0.03, pose.z)
+          p.set(pose.x + offset(zone, 0).x, level(0, 0, 0) + 0.03, pose.z + offset(zone, 0).z)
           m.figure.rotation.y = pose.angle
           animate(m.figure, t / 1000, pose.weight > 0, false, false, pose)
           continue
@@ -632,6 +641,7 @@ export default function Scene(props: Props) {
           const q = m.trajectory.sample(t)
           p.set(q.x, 0.03, q.z)
         }
+        p.y += level(zone, p.x, p.z)
         const rotating = (m === self ? owner.angle : b.angle) - m.figure.rotation.y
         m.figure.rotation.y += Math.atan2(Math.sin(rotating), Math.cos(rotating)) * (1 - Math.exp(-dt * 22))
         m.figure.userData.update?.(t / 1000, d > 0.055, v.now - (b.attackAt || 0) < 410, b.hp <= 0)
@@ -645,12 +655,12 @@ export default function Scene(props: Props) {
       }
       const p = self.group.position
       rig.apply(cam, p, zone)
-      base.position.set(p.x, 0.102, p.z)
+      base.position.set(p.x, p.y + 0.075, p.z)
       const victim = models.get(v.me.target)
       target.visible = !!victim
       if (victim) {
         const q = victim.group.position
-        target.position.set(q.x, 0.105, q.z)
+        target.position.set(q.x, q.y + 0.075, q.z)
       }
       effects.update(dt)
       dest.visible = t - destTime < 850
@@ -660,9 +670,13 @@ export default function Scene(props: Props) {
       for (const m of models.values()) {
         const p = m.group.position,
           b = m.data
-        position.set(p.x, b.variant == null ? 2.15 : b.boss ? 3.5 : 1.58, p.z).project(cam)
+        position.set(p.x, p.y + (b.variant == null ? 2.15 : b.boss ? 3.5 : 1.58), p.z).project(cam)
         const visible =
-          position.z < 1 && position.z > -1 && Math.abs(position.x) < 1.1 && Math.abs(position.y) < 1.12
+          (!land(zone) || Math.hypot(p.x - owner.x, p.z - owner.z) < 52) &&
+          position.z < 1 &&
+          position.z > -1 &&
+          Math.abs(position.x) < 1.1 &&
+          Math.abs(position.y) < 1.12
         m.label.hidden =
           !visible ||
           distant.has(b.id) ||
@@ -701,7 +715,7 @@ export default function Scene(props: Props) {
               m === victim ? 0 : b.boss ? 1 : b.variant != null ? 5 : b.id.startsWith('walker-') ? 4 : 2,
           })
         m.px = x
-        position.set(p.x, 0.88, p.z).project(cam)
+        position.set(p.x, p.y + 0.88, p.z).project(cam)
         m.py = ((1 - position.y) * h) / 2
       }
       const visibleTags: typeof tags = []

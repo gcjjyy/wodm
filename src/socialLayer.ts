@@ -1,3 +1,4 @@
+import { level } from './wilderness'
 import * as T from 'three'
 import { flags } from '../shared/community'
 import type { View } from '../shared/protocol'
@@ -135,6 +136,7 @@ export function socialLayer(scene: T.Object3D) {
     show(gate, wall.visible && !f?.gate)
     show(lamps, me.zone === 3 && s.publicWorks.litUntil > now)
     show(flag, me.zone === 0 && !!featured)
+    beacons.position.y = level(me.zone, 0, 0)
     if (show(beacons, !!war && war.starts <= now && now < war.ends) && war) {
       icons.forEach((m, i) => {
         const owner = war.teams[war.points[i]]
@@ -142,7 +144,7 @@ export function socialLayer(scene: T.Object3D) {
       })
     }
     if (show(pin, !!mark && mark.zone === me.zone && mark.until > now) && mark) {
-      pin.position.set(mark.x, 0, mark.z)
+      pin.position.set(mark.x, level(me.zone, mark.x, mark.z), mark.z)
       marker.rotation.y = now / 500
       marker.position.y = 2.5 + 0.18 * Math.sin(now / 210)
     }

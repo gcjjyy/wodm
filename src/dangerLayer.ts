@@ -1,3 +1,4 @@
+import { level } from './wilderness'
 import * as T from 'three'
 import type { View } from '../shared/protocol'
 import { danger, type Hazard } from '../shared/field'
@@ -52,7 +53,7 @@ export function dangerLayer(scene: T.Scene) {
         last = h.start
         paint(canvas, h)
         map.needsUpdate = true
-        plane.position.set(h.x, 0.14, h.z)
+        plane.position.set(h.x, level(v.me.zone, h.x, h.z) + 0.14, h.z)
       }
       plane.visible = true
       material.opacity = 0.73 + (0.27 * (v.now - h.start)) / (h.until - h.start)

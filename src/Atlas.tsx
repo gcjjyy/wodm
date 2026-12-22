@@ -192,6 +192,11 @@ export function LocalMap({ view: v, send, act, walk }: Controls & { walk: Walk }
           </svg>
         </div>
         <small>
+          {Math.max(Math.abs(b.x), Math.abs(b.z)) > 24 && (
+            <button onClick={() => walk({ x: 0, z: 4, name: zones[z] })}>
+              거점까지 {Math.round(Math.hypot(b.x, b.z - 4))}m · 돌아가기
+            </button>
+          )}
           북쪽 ↑　<span>● 나</span>　<b>● 적</b>　{!z && <em>● 주민 </em>}
           {party && <i>◆ 파티</i>}
         </small>

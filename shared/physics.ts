@@ -1,3 +1,4 @@
+import { land, surface } from './continent.js'
 import { villageBlocks } from './town.js'
 export interface Point {
   x: number
@@ -12,10 +13,21 @@ export function approach(p: Point, to: Point, step: number, zone?: number) {
   const d = distance(p, to)
   if (!d || step <= 0) return
   const t = Math.min(1, step / d)
-  let x = bound(p.x + (to.x - p.x) * t)
-  let z = bound(p.z + (to.z - p.z) * t)
-  if (zone === 0 && Math.abs(x) < 5.2 && z < -6.5) {
+  let x = p.x + (to.x - p.x) * t,
+    z = p.z + (to.z - p.z) * t
+  if (zone !== undefined && land(zone)) {
+    if (!surface(zone, x, z)) {
+      if (surface(zone, x, p.z)) z = p.z
+      else if (surface(zone, p.x, z)) x = p.x
+      else return
+    }
+  } else {
+    x = bound(x)
+    z = bound(z)
+  }
+  if (zone === 0 && Math.abs(x) < 5.2 && z < -6.5 && z > -22) {
     if (p.z >= -6.5) z = -6.5
+    else if (p.z <= -22) z = -22
     else x = Math.sign(p.x) * 5.2
   }
   if (zone === 0)

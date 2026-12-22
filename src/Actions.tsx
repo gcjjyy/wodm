@@ -199,7 +199,7 @@ export function ZoneGuide({
   foot,
   express,
 }: Controls & {
-  march: (to: number) => void
+  march: (to: number, pin?: import('../shared/physics').Point) => void
   walk: Walk
   foot: (zone: number) => void
   express: (zone: number) => void

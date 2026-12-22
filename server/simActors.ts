@@ -1,3 +1,4 @@
+import { borders, roadPoint } from '../shared/continent.js'
 import { gearBonus } from '../shared/gear.js'
 import { growth } from '../shared/field.js'
 import { bootBonus } from '../shared/boot.js'
@@ -198,6 +199,28 @@ export function population(): Mob[] {
   )
 }
 
+// Keep old spawn IDs stable for existing saves. Every approach has its own hunting packs.
+export function outdoorPopulation() {
+  const core = population()
+  const extra: Mob[] = []
+  for (let zone = 1; zone <= 8; zone++) {
+    const base = core.filter((m) => m.zone === zone && !m.body.boss)
+    for (const exit of borders[zone]) {
+      for (const [j, t] of [0.47, 0.69].entries()) {
+        const p = roadPoint(zone, exit, t)
+        for (let i = 0; i < 3; i++) {
+          const source = base[(i + j + zone + exit.to) % 4]
+          const side = (j ? 1 : -1) * (6 + i * 1.8)
+          const x = p.x + exit.dz * side + exit.dx * (i - 1) * 4,
+            z = p.z - exit.dx * side + exit.dz * (i - 1) * 4
+          const id = ['wild', zone, exit.to, j, i].join('-')
+          extra.push({ ...source, home: { x, z }, body: { ...source.body, id, x, z }, threat: new Map() })
+        }
+      }
+    }
+  }
+  return core.concat(extra)
+}
 /** Resolve the server's saved ancestry, never a client-provided ability.
  * A failed or redundant cast does not start the cooldown. */
 export function activateRace(p: Player, now: number): string | undefined {

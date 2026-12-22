@@ -210,6 +210,8 @@ export const gardenTrees = [
 ] as const
 export const beds = [2, 6, 12, 15]
 export const villageBlocks = [
+  [-11, -23.2, 10.5, 1.75],
+  [11, -23.2, 10.5, 1.75],
   ...stalls.map(([x, z]) => [x, z - 1.1, 2.45, 3.5]),
   ...[-1, 1].flatMap((sign) => [
     ...beds.map((z) => [sign * 8, z, 1.47, 0.46]),

@@ -735,10 +735,6 @@ button.slot svg,
   display: inline;
   margin-left: 6px;
 }
-.framed .landGrid button,
-.framed .landNorth {
-  min-height: 118px;
-}
 
 /* People */
 .framed .people {
@@ -1378,10 +1374,7 @@ button.slot svg,
   .framed .atlas {
     grid-template-columns: minmax(0, 1fr);
   }
-  .framed .landGrid button,
-  .framed .landNorth {
-    min-height: 76px;
-  }
+
   .framed .season header {
     flex-wrap: wrap;
   }

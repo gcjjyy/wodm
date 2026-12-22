@@ -1,5 +1,5 @@
 import { inRelay, relayAt, recovered, fragmentReward, fileReward, recoveryDelay } from '../shared/relays.js'
-import { land, offset, span, borders, crossingAt, type Border } from '../shared/continent.js'
+import { land, offset, nearEdge, crossingAt, surface, type Border } from '../shared/continent.js'
 import { advanceDuty, buyAtBooth, campAction, campKill } from './camp.js'
 import { Drive, drivePattern } from './drive.js'
 import { driveZone, driveLevel } from '../shared/drive.js'
@@ -33,7 +33,7 @@ import {
   armor,
   gainXp,
   newPlayer,
-  population,
+  outdoorPopulation,
   weaponPower,
   type Player,
   type Mob,
@@ -153,7 +153,7 @@ export class World {
   private listeningSince = new Map<string, number>()
   private speechSeq = 0
   private drive: Drive
-  private mobs = population()
+  private mobs = outdoorPopulation()
   private vault: GuildVault
   readonly desk: Desk
   private seasons: Seasons
@@ -395,7 +395,12 @@ export class World {
         this.mobs.filter((m) => m.body.boss && m.zone !== driveZone).map((m) => m.respawnAt),
       ),
       mobs: (this.spar.has(id) ? [this.spar.get(id)!.mob] : me.zone === 17 ? this.social.guards() : this.mobs)
-        .filter((m) => m.zone === me.zone && m.body.hp > 0)
+        .filter(
+          (m) =>
+            m.zone === me.zone &&
+            m.body.hp > 0 &&
+            (!m.body.id.startsWith('wild-') || distance(me, m.body) < 55),
+        )
         .map((m) => ({ ...m.body, slowUntil: m.slowUntil })),
       disk: me.zone === 3 && this.disk ? { ...this.disk } : null,
       offer: this.trades.view(id),
@@ -550,9 +555,7 @@ export class World {
         this.manual(p)
         p.driving = p.tap = undefined
         p.dest =
-          land(b.zone) && !this.spar.has(id)
-            ? { x: Math.max(-42, Math.min(42, cmd.x)), z: Math.max(-42, Math.min(42, cmd.z)) }
-            : { x: bound(cmd.x), z: bound(cmd.z) }
+          land(b.zone) && !this.spar.has(id) ? { x: cmd.x, z: cmd.z } : { x: bound(cmd.x), z: bound(cmd.z) }
         break
       case 'travel':
         return this.travel(p, cmd.zone)
@@ -681,10 +684,12 @@ export class World {
       return tell(p, '유적에서 쉬었습니다. HP와 MP를 모두 회복했습니다.')
     }
     if (cmd.op === 'frontier') {
-      const exit = borders[b.zone]?.find(
-        (e) => e.to === cmd.zone && e.warn && e.dx * b.x + e.dz * b.z >= 20.99,
-      )
-      if (exit) this.crossField(p, exit, true)
+      const exit = nearEdge(b.zone, b, 0.45)
+      if (exit?.warn && exit.to === cmd.zone) {
+        const next = { x: b.x + exit.dx * 0.5, z: b.z + exit.dz * 0.5 }
+        if (surface(b.zone, next.x, next.z) && crossingAt(b.zone, next)?.to === exit.to)
+          this.crossField(p, exit, next, true)
+      }
       return
     }
     if (cmd.op === 'inspect') return advanceDuty(p, cmd.zone, this.now, 'visit', cmd.step)
@@ -943,10 +948,10 @@ export class World {
       tell(p, zones[from] + ' 출발 · 첫 도보 탐사 +15 XP · +30 Cr')
     }
   }
-  private crossField(p: Player, edge: Border, confirmed = false, extra = 0) {
+  private crossField(p: Player, edge: Border, next: Point, confirmed = false) {
     const b = p.body,
       from = b.zone
-    const { x, z, angle } = b
+    const { angle } = b
     const { dest, driving } = p
     if (
       this.spar.has(b.id) ||
@@ -964,12 +969,12 @@ export class World {
     }
     this.travel(p, edge.to)
     if (b.zone !== edge.to) return
-    const distance = span - Math.max(0.02, extra)
-    b.x = bound(x - edge.dx * distance)
-    b.z = bound(z - edge.dz * distance)
+    const delta = offset(from, edge.to)
+    b.x = next.x - delta.x
+    b.z = next.z - delta.z
     b.angle = angle
     p.driving = driving
-    if (dest) p.dest = { x: dest.x - edge.dx * span, z: dest.z - edge.dz * span }
+    if (dest) p.dest = { x: dest.x - delta.x, z: dest.z - delta.z }
     this.explore(p, from)
   }
 
@@ -1318,13 +1323,12 @@ export class World {
       const prior = { x: b.x, z: b.z }
       approach(b, point, Math.min(remaining, speed * 0.05), b.zone)
       if (b.zone === 17) this.social.gate(b, prior)
-      const edge = crossingAt(b.zone, b, point)
-      if (edge && (axis || p.dest)) {
-        const budget = Math.min(remaining, speed * 0.05)
-        const dx = (point.x - prior.x) / distance(prior, point),
-          dz = (point.z - prior.z) / distance(prior, point)
-        const over = (prior.x + dx * budget) * edge.dx + (prior.z + dz * budget) * edge.dz - 21
-        return this.crossField(p, edge, false, over)
+      const edge = land(b.zone) ? crossingAt(b.zone, b) : undefined
+      if (edge) {
+        const next = { x: b.x, z: b.z }
+        Object.assign(b, prior)
+        if (axis || p.dest) return this.crossField(p, edge, next)
+        return
       }
       if (p.dest && distance(prior, b) < 1e-6) p.dest = undefined
     }

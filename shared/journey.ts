@@ -1,5 +1,5 @@
 import type { Self, Point } from './protocol.js'
-import { borders } from './continent.js'
+import { borders, sign } from './continent.js'
 import { zones, isPvP } from './catalog.js'
 import { distance } from './physics.js'
 export function roads(zone: number, week: number, now: number) {
@@ -17,8 +17,7 @@ export function roads(zone: number, week: number, now: number) {
   for (const e of borders[zone] ?? []) {
     out.push({
       zone: e.to,
-      x: e.x - e.dx * 3,
-      z: e.z - e.dz * 3,
+      ...sign(zone, e),
       name: e.dir + '쪽 길 · ' + zones[e.to] + (isPvP(e.to) ? ' ⚔' : ''),
     })
   }

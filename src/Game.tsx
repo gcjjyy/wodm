@@ -1,9 +1,9 @@
 import { relayAt, inRelay } from '../shared/relays'
 import { Relay } from './Relay'
-import { routeAcross, borders, nearEdge } from '../shared/continent'
+import { land, borders, nearEdge } from '../shared/continent'
 import { campState, canCamp, nextDuty } from '../shared/camp'
 import { Booth, Camp, type Walk } from './Atlas'
-import { routeTo } from '../shared/path'
+import { itinerary, routeTo } from '../shared/path'
 import { resources, stations, inReach } from '../shared/season'
 import { mats } from '../shared/gear'
 import { patrol, resident } from '../shared/town'
@@ -94,6 +94,8 @@ export default function Game({ view: v, send: write, quit }: Props) {
     open?: string
     goal?: number
     next?: number
+    legs?: NonNullable<ReturnType<typeof itinerary>>['legs']
+    remaining?: number
   } | null>(null)
   function cancelWalk() {
     path.current = null
@@ -116,43 +118,40 @@ export default function Game({ view: v, send: write, quit }: Props) {
     aimAt(undefined)
     visiting.current = undefined
     setWalking(p.name)
-    path.current = { steps, zone: m.zone, until: v.now + 35000, open: p.open }
+    path.current = { steps, zone: m.zone, until: v.now + 180000, open: p.open }
     stepTo(steps[0])
   }
   const edge = nearEdge(m.zone, m, 4)
-  const dangerEdge = borders[m.zone]?.find((e) => e.warn && e.dx * m.x + e.dz * m.z >= 20.99)
-  function march(goal: number) {
+  const dangerEdge = edge?.warn && nearEdge(m.zone, m, 0.45) ? edge : undefined
+  function march(goal: number, pin?: Point) {
+    const plan = itinerary(m.zone, m, goal, pin)
+    if (!plan) return say('이동할 수 있는 길이 없습니다.')
     P('')
-    const exit = routeAcross(m.zone, goal)[0]
-    if (!exit) {
-      cancelWalk()
-      return
-    }
-    const steps = routeTo(m.zone, m, exit)
-    if (!steps.length) {
-      cancelWalk()
-      return say('이동할 수 있는 길이 없습니다.')
-    }
-    steps.push({ x: exit.x + exit.dx * 3, z: exit.z + exit.dz * 3 })
-    path.current = { steps, goal, zone: m.zone, next: exit.to, until: v.now + 45000 }
-    setWalking(zones[goal])
     aimAt(undefined)
     visiting.current = undefined
-    stepTo(steps[0])
+    setWalking(pin ? '지도 표식' : zones[goal])
+    beginLeg(goal, plan.legs)
+  }
+  function beginLeg(goal: number, legs: NonNullable<ReturnType<typeof itinerary>>['legs']) {
+    const leg = legs.shift()
+    if (!leg || leg.zone !== m.zone) return cancelWalk()
+    let remaining = 0
+    for (const [index, l] of legs.entries()) {
+      const entry = borders[l.zone].find((e) => e.to === (legs[index - 1]?.zone ?? leg.zone))!
+      remaining += l.steps.reduce((n, p, i, arr) => n + dist(arr[i - 1] ?? entry, p), 0)
+    }
+    path.current = { ...leg, legs, goal, remaining, until: v.now + 240000 }
+    stepTo(leg.steps[0])
   }
   useEffect(() => {
     const trip = path.current
     if (!trip) return
     if (m.hp && trip.goal !== undefined && m.zone === trip.next) {
-      if (m.zone === trip.goal) {
-        cancelWalk()
-        return
-      }
-      return march(trip.goal)
+      return beginLeg(trip.goal, trip.legs ?? [])
     }
     if (m.zone !== trip.zone || !m.hp || m.field?.practice !== undefined) return cancelWalk()
     if (trip.goal !== undefined && dangerEdge && trip.next === dangerEdge.to) {
-      trip.until = v.now + 45000
+      trip.until = v.now + 240000
       return
     }
     if (v.now > trip.until) {
@@ -796,15 +795,17 @@ export default function Game({ view: v, send: write, quit }: Props) {
               <strong>{zones[m.zone]}</strong>
               <small>
                 <em className={isPvP(m.zone) ? 'danger' : ''}>{security(m.zone)}</em>
-                {m.zone === 0
-                  ? m.x < -5
-                    ? '서쪽 장터'
-                    : m.x > 5
-                      ? '동쪽 공방'
-                      : '박물관 광장'
-                  : v.social.meetup
-                    ? '⚑ 파티 합류 지점 · 지도'
-                    : paths[m.zone]}
+                {land(m.zone) && Math.hypot(m.x, m.z) > 28
+                  ? '거점 ' + Math.round(Math.hypot(m.x, m.z)) + 'm'
+                  : m.zone === 0
+                    ? m.x < -5
+                      ? '서쪽 장터'
+                      : m.x > 5
+                        ? '동쪽 공방'
+                        : '박물관 광장'
+                    : v.social.meetup
+                      ? '⚑ 파티 합류 지점 · 지도'
+                      : paths[m.zone]}
               </small>
             </span>
             <span className="mapCall">
@@ -817,7 +818,13 @@ export default function Game({ view: v, send: write, quit }: Props) {
             </button>
           ) : walking ? (
             <button className="fieldStop glass walking" onClick={() => send({ type: 'stop' })}>
-              {walking} · 이동 중지
+              {walking} ·{' '}
+              {path.current &&
+                Math.round(
+                  (path.current.remaining ?? 0) +
+                    path.current.steps.reduce((sum, p, i, arr) => sum + dist(arr[i - 1] ?? m, p), 0),
+                )}
+              m · 이동 중지
             </button>
           ) : inRelay(m) ? (
             <button className="fieldStop glass" onClick={() => choose('relay-' + m.zone)}>

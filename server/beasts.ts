@@ -3,7 +3,8 @@ import type { Skill } from '../shared/catalog.js'
 import { beastEntry } from '../shared/beasts.js'
 import { areaIndex } from '../shared/expedition.js'
 import { blankGear, fits, mats } from '../shared/gear.js'
-import { bound, distance } from '../shared/physics.js'
+import { land } from '../shared/continent.js'
+import { bound as clampRoom, distance } from '../shared/physics.js'
 import { tell } from './simTrade.js'
 
 type State = {
@@ -67,6 +68,7 @@ export function beastHit(
   if (!m || !p || !valid(m, p)) return 1
   const spec = entry(m)
   if (!spec) return 1
+  const bound = land(m.zone) ? (n: number) => n : clampRoom
   const a = m.body,
     b = p.body,
     k = spec.key

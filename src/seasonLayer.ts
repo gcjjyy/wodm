@@ -1,3 +1,4 @@
+import { level } from './wilderness'
 import * as T from 'three'
 import type { View } from '../shared/protocol'
 import { seasonPoints } from '../shared/season'
@@ -58,7 +59,7 @@ export function seasonLayer(scene: T.Scene) {
     if (!s || !f) return
     const t = v.now * 0.002
     companion.visible = s.wind
-    companion.position.set(b.x + 0.87, 0.96 + 0.12 * Math.sin(t), b.z + 0.38)
+    companion.position.set(b.x + 0.87, level(b.zone, b.x, b.z) + 0.96 + 0.12 * Math.sin(t), b.z + 0.38)
     companion.rotation.y = 0.6 * Math.sin(t * 0.4)
     lens.material.color.setHex(s.designs ? [glow, 0xffb450, 0xd2acff][s.paint] : glow)
     sky.visible = s.sky
@@ -82,7 +83,7 @@ export function seasonLayer(scene: T.Scene) {
         if (dummy && (s.task !== 2 || s.checks & (1 << Number(site.id.slice(-1))))) continue
         const color = dummy ? 0xf29968 : gather ? (s.regrow[b.zone - 1] > v.now ? 0x77a9c6 : glow) : 0xffbe54
         const g = new T.Group()
-        g.position.set(site.x, 0.08, site.z)
+        g.position.set(site.x, level(b.zone, site.x, site.z) + 0.08, site.z)
         sites.add(g)
         add(g, new T.CylinderGeometry(0.42, 0.55, 0.22, 8), steel, 0, 0.11, 0)
         add(g, new T.TorusGeometry(0.45, 0.032, 6, 20), color, 0, 0.23, 0, true).rotation.x = Math.PI / 2

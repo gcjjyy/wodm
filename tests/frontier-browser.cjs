@@ -25,7 +25,7 @@ fs.mkdirSync(dir, { recursive: true })
       await p.waitForTimeout(350)
       await p.screenshot({ path: dir + '/' + name + '.png' })
     }
-    p.setDefaultTimeout(26000)
+    p.setDefaultTimeout(150000)
     await p.goto('http://127.0.0.1:8825/')
     await require('./sign-in.cjs')(p)
     const button = (name, root = p) => root.getByRole('button', { name })

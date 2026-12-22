@@ -84,7 +84,7 @@ export function validCommand(c: any): c is Cmd {
         Math.max(Math.abs(c.x), Math.abs(c.z)) <= 1.001
       )
     case 'move':
-      return Number.isFinite(c.x) && Number.isFinite(c.z) && Math.max(Math.abs(c.x), Math.abs(c.z)) <= 50
+      return Number.isFinite(c.x) && Number.isFinite(c.z) && Math.max(Math.abs(c.x), Math.abs(c.z)) <= 350
     case 'travel':
       return inRange(c.zone, 0, zones.length - 1)
     case 'ground':
@@ -92,7 +92,7 @@ export function validCommand(c: any): c is Cmd {
         inRange(c.index, 0, 5) &&
         Number.isFinite(c.x) &&
         Number.isFinite(c.z) &&
-        Math.max(Math.abs(c.x), Math.abs(c.z)) <= 21
+        Math.max(Math.abs(c.x), Math.abs(c.z)) <= 350
       )
     case 'attack':
     case 'skill':

@@ -1,4 +1,3 @@
-import { borders, land } from '../shared/continent'
 import { stalls, gardenTrees, beds } from '../shared/town'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -466,48 +465,6 @@ function swampFloor(c: Brush, r: () => number) {
   }
 }
 
-// Match the terrain and stone tracks at both ends of every shared boundary.
-function trails(c: Brush, zone: number) {
-  if (!land(zone)) return
-  const r = seed(3000 + zone)
-  for (const edge of borders[zone]) {
-    c.save()
-    c.translate(edge.x, edge.z)
-    c.rotate(Math.atan2(edge.dz, edge.dx))
-    const fade = c.createLinearGradient(-3.6, 0, 0, 0)
-    fade.addColorStop(0, '#71824a00')
-    fade.addColorStop(1, '#829653')
-    c.fillStyle = fade
-    c.fillRect(-3.6, -30, 4, 60)
-    const track = c.createLinearGradient(-14, 0, 0, 0)
-    track.addColorStop(0, '#d5ad6700')
-    track.addColorStop(0.63, '#b6935e')
-    track.addColorStop(1, '#cca875')
-    c.fillStyle = track
-    for (let i = 0; i < 20; i++) {
-      const w = 2.11 - i * 0.054
-      c.globalAlpha = 0.18
-      c.beginPath()
-      for (let s = 0; s < 2; s++)
-        for (let j = 0; j <= 48; j++) {
-          const x = (s ? -j : j - 48) * 0.296
-          const bend = Math.sin(x * 0.77) * 0.18
-          c.lineTo(x, bend + (s ? -1 : 1) * (w + r() * 0.29))
-        }
-      c.closePath()
-      c.fill()
-    }
-    c.globalAlpha = 1
-    for (let i = 0; i < 470; i++) {
-      const x = -r() * 13,
-        y = (r() - 0.5) * 4.6
-      c.globalAlpha = (1 + x / 13) * 0.86
-      c.fillStyle = Math.abs(y) > 1.69 ? (i % 2 ? '#a2b756' : '#637c35') : i % 3 ? '#ead3a4' : '#8a7150'
-      c.fillRect(x, y, r() * 0.24 + 0.045, r() * 0.102 + 0.025)
-    }
-    c.restore()
-  }
-}
 export function mapTexture(zone: number, size = 2048) {
   const r = seed(628 + zone)
   return paint(size, (c) => {
@@ -515,7 +472,6 @@ export function mapTexture(zone: number, size = 2048) {
     c.scale(size / 48, size / 48)
     if (zone === 0) {
       hallFloor(c)
-      trails(c, zone)
       weather(c, size, r)
       return
     }
@@ -554,20 +510,30 @@ export function mapTexture(zone: number, size = 2048) {
       c.fillStyle = shade
       c.fillRect(-24, 20.3, 48, 3.72)
     }
-    trails(c, zone)
     weather(c, size, r)
   })
 }
 function floor(zone: number, open: boolean) {
   const map = mapTexture(zone, open && zone ? 1024 : 2048)
-  const size = open ? 42.005 : 48
+  const size = 48
   if (open && map) {
-    map.repeat.setScalar(size / 48)
-    map.offset.setScalar((1 - size / 48) / 2)
+    const ctx = (map.image as HTMLCanvasElement).getContext('2d')!
+    ctx.resetTransform()
+    const r = ctx.canvas.width / 2
+    const fade = ctx.createRadialGradient(r, r, r * (zone ? 0.46 : 0.68), r, r, r * 0.99)
+    fade.addColorStop(0, '#fff')
+    fade.addColorStop(1, '#fff0')
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.fillStyle = fade
+    ctx.fillRect(0, 0, r * 2, r * 2)
   }
   const geometry = new T.PlaneGeometry(size, size)
   geometry.rotateX(-Math.PI / 2)
-  const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ map }))
+  const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ map, transparent: open, depthWrite: !open }))
+  if (open) {
+    mesh.position.y = 0.014
+    mesh.renderOrder = -2
+  }
   mesh.name = 'ground'
   return mesh
 }
@@ -652,12 +618,7 @@ class Stage {
     this.layer.add(floor(zone, open))
     if (open)
       for (const batch of [this.body, this.glass, this.hot, this.halo])
-        batch.trim = (x, z) =>
-          borders[zone].some((e) => {
-            const d = x * e.dx + z * e.dz
-            if (!zone) return d > 21.55
-            return d > 18.75 || (d > 13 && Math.abs(e.dx ? z - 4 : x - 6) < 2.5)
-          })
+        batch.trim = (x, z) => Math.hypot(x, z) > (zone ? 18.7 : 36)
     // One unlit vault below all four boundaries is visible at wide zoom.
     const spill = paint(256, (c) => {
       c.fillStyle = ['#88a965', '#112018', '#271816', '#0c1921'][zone] ?? cssColor(environmentTint(zone))
@@ -1494,13 +1455,14 @@ export function environment(zone: number, open = false): T.Group {
   for (const side of [-1, 1]) {
     if (zone < 4)
       for (const z of [-7.8, 3, 12]) s.lamp(side * (zone === 0 ? 7.9 : 12), z, 0, 0.93, zone === 3)
+    if (open) continue
     // A low perimeter stays below the camera sightline for players at the southern edge.
     s.box(0, 0.08, 22.06 * side, 44, 0.24, 0.46, iron)
     s.box(22.06 * side, 0.08, 0, 0.46, 0.24, 44, iron)
     s.box(0, 0.226, 22.06 * side, 44, 0.08, 0.19, gold)
     s.box(22.06 * side, 0.226, 0, 0.19, 0.08, 44, gold)
   }
-  if (zone && zone < 4) rim(s)
+  if (!open && zone && zone < 4) rim(s)
   return s.finish()
 }
 

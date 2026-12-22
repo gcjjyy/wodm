@@ -1,3 +1,4 @@
+import { level } from './wilderness'
 import * as T from 'three'
 import type { Entity } from '../shared/protocol'
 import type { Kind } from '../shared/catalog'
@@ -109,7 +110,7 @@ export function makeEffects(scene: T.Scene) {
     entry.root.removeFromParent()
     entry.materials.forEach((m) => m.dispose())
   }
-  function trigger(b: Entity, target?: Entity, kind?: Kind) {
+  function trigger(b: Entity, target?: Entity, kind?: Kind, zone = -1) {
     // Cap concurrent work even if many monsters strike together in one simulation tick.
     if (active.length >= 32) release(0)
     const job = b.job ?? 0
@@ -159,7 +160,7 @@ export function makeEffects(scene: T.Scene) {
     const spark = add(flare)
     if (self || kind === 'aoe') {
       duration = self ? 0.84 : 0.61
-      root.position.set(x, 0.11, z)
+      root.position.set(x, level(zone, x, z) + 0.11, z)
       const sigil = add(glyph),
         sweep = add(slash),
         burst = add(rays)
@@ -186,7 +187,11 @@ export function makeEffects(scene: T.Scene) {
       animate = (t) => {
         const f = Math.min(t / 0.76, 1)
         const lift = Math.min(dist * 0.08, 0.76)
-        root.position.set(b.x + dx * f, 1.13 - 0.23 * f + lift * Math.sin(f * Math.PI), b.z + dz * f)
+        root.position.set(
+          b.x + dx * f,
+          level(zone, b.x + dx * f, b.z + dz * f) + 1.13 - 0.23 * f + lift * Math.sin(f * Math.PI),
+          b.z + dz * f,
+        )
         direction.set(-dx, 0.23 - lift * Math.PI * Math.cos(f * Math.PI), -dz).normalize()
         wake.quaternion.setFromUnitVectors(up, direction)
         wake.scale.set(1.3, Math.min(dist * f, 1.55), 1.3)
@@ -197,7 +202,7 @@ export function makeEffects(scene: T.Scene) {
         impact.position.y = -0.32
       }
     } else {
-      root.position.set(x, 0.96, z)
+      root.position.set(x, level(zone, x, z) + 0.96, z)
       const heading = dist ? Math.atan2(dx, dz) : b.angle
       const blade = add(slash),
         impact = add(rays)

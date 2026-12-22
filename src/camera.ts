@@ -1,3 +1,4 @@
+import { level } from './wilderness'
 import { land, origin } from '../shared/continent'
 import type { PerspectiveCamera } from 'three'
 import type { Point } from '../shared/protocol'
@@ -37,15 +38,23 @@ export class CameraRig {
     const dist = this.zoom * (cam.aspect < 0.88 ? 1.13 : 1)
     const x = land(zone) ? p.x + this.pan.x : clip(p.x + this.pan.x, -22, 22),
       z = land(zone) ? p.z + this.pan.z : clip(p.z + this.pan.z, -22, 22)
-    const eye = land(zone) ? 1.35 + (3.55 * dist - 1.35) * clip((33 - origin(zone).x - p.x) / 25, 0, 1) : 1.35
-    const radius = Math.hypot(14 * dist - eye, 15 * dist)
-    const elevation = (land(zone) ? 0.47 : Math.atan2(14 * dist - eye, 15 * dist)) + this.pitch
+    const focus = land(zone)
+      ? 1.35 +
+        (3.55 * dist - 1.35) * clip((33 - Math.hypot(origin(zone).x + p.x, origin(zone).z + p.z)) / 25, 0, 1)
+      : 1.35
+    const eye = focus + level(zone, p.x, p.z)
+    const radius = Math.hypot(14 * dist - focus, 15 * dist)
+    const elevation =
+      (land(zone)
+        ? 0.47 - 0.16 * clip((Math.hypot(p.x, p.z) - 18) / 25, 0, 1)
+        : Math.atan2(14 * dist - eye, 15 * dist)) + this.pitch
     const away = radius * Math.cos(elevation)
     cam.position.set(
       x + Math.sin(this.yaw) * away,
       eye + Math.sin(elevation) * radius,
       z + Math.cos(this.yaw) * away,
     )
+    if (land(zone)) cam.position.y = Math.max(cam.position.y, level(zone, cam.position.x, cam.position.z) + 2)
     cam.lookAt(x, eye, z)
     cam.updateMatrixWorld()
   }

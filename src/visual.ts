@@ -32,6 +32,7 @@ export function dispose(obj: T.Object3D) {
       if (o instanceof T.InstancedMesh) o.dispose()
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         m.map?.dispose()
+        m.alphaMap?.dispose()
         m.dispose()
       }
     }
