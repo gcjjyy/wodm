@@ -140,11 +140,11 @@ export function Raid({ view: v, send, close }: Props) {
         </>
       ) : (
         <small>
-          다른 파티의 수장원 이름으로 합류를 제안하세요. 집결 표식과 지휘 신호가 전 파티에 전해집니다.
+          다른 파티의 플레이어 이름으로 합류를 제안하세요. 집결 표식과 지휘 신호가 전 파티에 전해집니다.
         </small>
       )}
       {captain(v) && (c.raid?.length ?? 1) < 4 && (
-        <CommandLine label="다른 파티 수장원 이름" submit={(name) => post({ action: 'raid', name })} />
+        <CommandLine label="다른 파티 플레이어 이름" submit={(name) => post({ action: 'raid', name })} />
       )}
     </section>
   )
@@ -157,7 +157,7 @@ export function Diplomacy({ view: v, send, close }: Props) {
   const selected = c.halls.find((h) => h.id === chosen)
   return (
     <section className="comSection">
-      <h3>길드 외교</h3>
+      <h3>동맹과 길드전</h3>
       {!guild && <p>길드에 가입하면 동맹과 길드전에 참여할 수 있습니다.</p>}
       {c.alliance && (
         <>

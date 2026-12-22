@@ -36,3 +36,43 @@
   width: 100%;
   border-radius: 3px;
 }
+
+/* Wide windows on the character screen */
+.creator .window.careerGuide {
+  width: min(900px, 95vw);
+  border-radius: 8px;
+}
+.creator .careerGuide .list,
+.careerRows,
+.startGuide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.careerRow button {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.startGuide h3 {
+  font-size: 15px;
+}
+.creator .saved button {
+  flex-direction: column;
+  gap: 2px;
+}
+.saved button small {
+  color: #a9bab3;
+  font-size: 11px;
+}
+.saved button:has(> svg) {
+  flex-direction: row;
+}
+@media (max-width: 600px) {
+  .creator .careerGuide .list,
+  .careerRows,
+  .startGuide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

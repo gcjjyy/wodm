@@ -36,12 +36,20 @@ import {
 } from '../shared/social'
 import type { Cmd, View } from '../shared/protocol'
 import { zones } from '../shared/catalog'
+import { More, useFresh } from './Window'
 import './social.css'
 
 type Props = { view: View; send: (cmd: Cmd) => void; close: () => void; initialSiege?: boolean }
 const fmt = (n: number) => n.toLocaleString('ko-KR')
 const seconds = (end: number, now: number) => Math.max(0, Math.ceil((end - now) / 1000))
-const label = { party: '파티', guild: '길드', bank: '금고', siege: '성채', diplomacy: '외교', hall: '회관' }
+const label = {
+  party: '파티',
+  guild: '길드',
+  bank: '길드 금고',
+  siege: '성채',
+  diplomacy: '길드 외교',
+  hall: '길드 회관',
+}
 const icons = {
   party: Users,
   guild: Shield,
@@ -233,10 +241,12 @@ function FormalDetails({ view }: { view: View }) {
           <span>마지막 기록을 마친 진영이 승리합니다. 완료된 기록이 없으면 수비군이 이깁니다.</span>
         </div>
       </div>
-      <p>
-        한국 시간 기준 · 진영당 최대 2개 길드, {formalCapacity}명과 예비 {formalReserve}명입니다. 이탈 후
-        60초가 지나면 예비 인원이 합류합니다. 부활은 20초마다 진행합니다.
-      </p>
+      <More>
+        <p>
+          한국 시간 기준 · 진영당 최대 2개 길드, {formalCapacity}명과 예비 {formalReserve}명입니다. 이탈 후
+          60초가 지나면 예비 인원이 합류합니다. 부활은 20초마다 진행합니다.
+        </p>
+      </More>
     </>
   )
 }
@@ -250,134 +260,140 @@ function Battle({ view, send, close }: Props) {
     close()
   }
   return (
-    <>
-      <div className="socTitle">
-        <b>부트 성채</b>
-        <span>
-          {siege.formal
-            ? '토요 정규전'
-            : siege.end
-              ? '점령전 종료 ' + clock(seconds(siege.end, view.now))
-              : siege.next > view.now
-                ? '대기 ' + seconds(siege.next, view.now) + '초'
-                : '입장 대기'}
-        </span>
-      </div>
-      <div className="socCrown">
-        <Crown size={16} />
-        성주 · {siege.holder?.name ?? '중립'}
-      </div>
-      {inBattle ? (
-        <button className="socMain" onClick={() => travel(0)}>
-          중앙홀로 귀환
-        </button>
-      ) : (
-        <button className="socMain" disabled={!guild || view.me.carrying} onClick={() => travel(17)}>
-          {!guild
-            ? '길드 가입 후 입장할 수 있습니다'
-            : view.me.carrying
-              ? '운반을 먼저 완료하세요'
-              : '부트 성채 입장'}
-        </button>
-      )}
-      {inBattle &&
-        admin(guild?.members.find((m) => m.id === view.me.id)) &&
-        (siege.formal
-          ? siege.formal.role === 'active' && siege.formal.stage !== 'ready'
-          : siege.end > view.now) && (
+    <div className="cols two">
+      <div>
+        <div className="socTitle">
+          <b>부트 성채</b>
+          <span>
+            {siege.formal
+              ? '토요 정규전'
+              : siege.end
+                ? '점령전 종료 ' + clock(seconds(siege.end, view.now))
+                : siege.next > view.now
+                  ? '대기 ' + seconds(siege.next, view.now) + '초'
+                  : '입장 대기'}
+          </span>
+        </div>
+        <div className="socCrown">
+          <Crown size={16} />
+          성주 · {siege.holder?.name ?? '중립'}
+        </div>
+        {inBattle ? (
+          <button className="socMain" onClick={() => travel(0)}>
+            중앙홀로 귀환
+          </button>
+        ) : (
+          <button className="socMain" disabled={!guild || view.me.carrying} onClick={() => travel(17)}>
+            {!guild
+              ? '길드 가입 후 입장할 수 있습니다'
+              : view.me.carrying
+                ? '운반을 먼저 완료하세요'
+                : '부트 성채 입장'}
+          </button>
+        )}
+        {inBattle &&
+          admin(guild?.members.find((m) => m.id === view.me.id)) &&
+          (siege.formal
+            ? siege.formal.role === 'active' && siege.formal.stage !== 'ready'
+            : siege.end > view.now) && (
+            <>
+              <h3>길드 집결 신호 · 20초 표시</h3>
+              <div className="rallyGrid">
+                {siegeXs.map((_, point) => (
+                  <button
+                    key={point}
+                    disabled={
+                      (siege.formal?.stage === 'towers' && point === 1) ||
+                      (view.social.rally?.until ?? 0) > view.now + 15000
+                    }
+                    onClick={() => {
+                      send({ type: 'social', op: 'rally', point })
+                      close()
+                    }}
+                  >
+                    {pointName(siege.formal, point)} 집결
+                  </button>
+                ))}
+              </div>
+              <p>성채 안의 길드원만 볼 수 있습니다. 신호를 누르면 거점으로 이동합니다.</p>
+            </>
+          )}
+        {!siege.formal && (
           <>
-            <h3>길드 집결 신호 · 20초 표시</h3>
-            <div className="rallyGrid">
-              {siegeXs.map((_, point) => (
-                <button
-                  key={point}
-                  disabled={
-                    (siege.formal?.stage === 'towers' && point === 1) ||
-                    (view.social.rally?.until ?? 0) > view.now + 15000
-                  }
-                  onClick={() => {
-                    send({ type: 'social', op: 'rally', point })
-                    close()
-                  }}
-                >
-                  {pointName(siege.formal, point)} 집결
-                </button>
-              ))}
+            <h3>일반 점령전 · {siegeSeconds / 60}분</h3>
+            <Points view={view} />
+            <div className="socScores">
+              {[...siege.teams]
+                .sort((a, b) => b.score - a.score)
+                .map((t) => (
+                  <div key={t.id} className={t.id === guild?.id ? 'socMine' : ''}>
+                    <span>{t.name}</span>
+                    <b>
+                      {t.score}점 · 리그 {t.contestedScore ?? 0}점 ({Math.min(t.rounds ?? 0, 3)}/3)
+                    </b>
+                  </div>
+                ))}
             </div>
-            <p>성채 안의 길드원만 볼 수 있습니다. 신호를 누르면 거점으로 이동합니다.</p>
+            <p>
+              반경 {siegeRadius}m 안에서 {captureSeconds}초 동안 아군이 더 많으면 거점을 차지합니다. 동수면
+              점령이 멈춥니다.
+            </p>
+            <p>
+              10초마다 거점당 1점입니다. 살아 있는 길드원이 전장에 있어야 점수를 받습니다. 한 길드만 참가하면
+              훈련으로 기록합니다.
+            </p>
           </>
         )}
-      {!siege.formal && (
-        <>
-          <h3>일반 점령전 · {siegeSeconds / 60}분</h3>
-          <Points view={view} />
-          <div className="socScores">
-            {[...siege.teams]
-              .sort((a, b) => b.score - a.score)
-              .map((t) => (
-                <div key={t.id} className={t.id === guild?.id ? 'socMine' : ''}>
-                  <span>{t.name}</span>
-                  <b>
-                    {t.score}점 · 리그 {t.contestedScore ?? 0}점 ({Math.min(t.rounds ?? 0, 3)}/3)
-                  </b>
-                </div>
-              ))}
-          </div>
+        <details className="leagueTable">
+          <summary>주간 점령 리그 · {view.social.ladder?.[0]?.name ?? '첫 대전 대기'}</summary>
           <p>
-            반경 {siegeRadius}m 안에서 {captureSeconds}초 동안 아군이 더 많으면 거점을 차지합니다. 동수면
-            점령이 멈춥니다.
+            일반전에서 10초마다 두 길드 이상이 거점에 서 있으면 해당 길드의 거점 점수를 따로 기록합니다. 3회
+            이상 참여한 길드가 둘 이상이고 최고점이 1점 이상이면 리그에 반영합니다.
           </p>
           <p>
-            10초마다 거점당 1점입니다. 살아 있는 길드원이 전장에 있어야 점수를 받습니다. 한 길드만 참가하면
-            훈련으로 기록합니다.
+            단독 1위 승점 3 · 공동 1위 각 1 · 월요일 오전 5시 초기화 (한국 시간). 승점, 승리 수, 누적 거점
+            점수 순으로 상위 10개 길드를 표시합니다.
           </p>
-        </>
-      )}
-      <FormalDetails view={view} />
-      <details className="leagueTable">
-        <summary>주간 점령 리그 · {view.social.ladder?.[0]?.name ?? '첫 대전 대기'}</summary>
-        <p>
-          일반전에서 10초마다 두 길드 이상이 거점에 서 있으면 해당 길드의 거점 점수를 따로 기록합니다. 3회
-          이상 참여한 길드가 둘 이상이고 최고점이 1점 이상이면 리그에 반영합니다.
-        </p>
-        <p>
-          단독 1위 승점 3 · 공동 1위 각 1 · 월요일 오전 5시 초기화 (한국 시간). 승점, 승리 수, 누적 거점 점수
-          순으로 상위 10개 길드를 표시합니다.
-        </p>
-        {(view.social.ladder ?? []).map((r, i) => (
-          <div key={r.id} className="leagueRow">
-            <b>
-              {i + 1}. {r.name}
-            </b>
-            <span>
-              {r.games}전 {r.wins}승 {r.draws}무
-            </span>
-            <b>{r.points}점</b>
-          </div>
-        ))}
-      </details>
-      <PublicPanel view={view} send={send} close={close} />
-      {!!siege.honors?.length && (
-        <>
-          <h3>역대 성주</h3>
-          {siege.honors.map((line, i) => (
-            <div key={i} className="socEntry">
-              {line}
+          {(view.social.ladder ?? []).map((r, i) => (
+            <div key={r.id} className="leagueRow">
+              <b>
+                {i + 1}. {r.name}
+              </b>
+              <span>
+                {r.games}전 {r.wins}승 {r.draws}무
+              </span>
+              <b>{r.points}점</b>
             </div>
           ))}
-        </>
-      )}
-      <h3>지난 전투</h3>
-      {recent.length ? (
-        recent.map((line, i) => (
-          <div className="socEntry" key={i}>
-            {line}
-          </div>
-        ))
-      ) : (
-        <p>아직 훈련과 일반 점령전 기록이 없습니다.</p>
-      )}
-    </>
+        </details>
+        <More label="이번 주 순위와 수선 기금">
+          <PublicPanel view={view} send={send} close={close} />
+        </More>
+      </div>
+      <div>
+        <FormalDetails view={view} />
+        {!!siege.honors?.length && (
+          <>
+            <h3>역대 성주</h3>
+            {siege.honors.map((line, i) => (
+              <div key={i} className="socEntry">
+                {line}
+              </div>
+            ))}
+          </>
+        )}
+        <h3>지난 전투</h3>
+        {recent.length ? (
+          recent.map((line, i) => (
+            <div className="socEntry" key={i}>
+              {line}
+            </div>
+          ))
+        ) : (
+          <p>아직 훈련과 일반 점령전 기록이 없습니다.</p>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -518,6 +534,7 @@ function Group({ view, send, kind }: Props & { kind: GroupKind }) {
         </div>
       ) : isGuild ? (
         <>
+          <h3>길드 만들기</h3>
           <p>
             길드는 최대 {capacity.guild}명입니다. 창설에는 {guildLevel}레벨과 {fmt(guildCost)} 크레딧이
             필요합니다. 기존 길드는 초대를 받아 가입할 수 있습니다.
@@ -527,10 +544,10 @@ function Group({ view, send, kind }: Props & { kind: GroupKind }) {
           </small>
         </>
       ) : (
-        <p>
-          첫 초대를 보내면 최대 5명의 파티가 만들어집니다. 몬스터와 전투한 지 20초 이내이고 처치 지점에서 30m
-          안에 있으면 경험치를 나눕니다.
-        </p>
+        <>
+          <h3>함께할 사람을 초대하세요</h3>
+          <p>초대를 보내면 최대 5명의 파티가 만들어집니다. 가까이에서 함께 싸우면 경험치를 나눠 받습니다.</p>
+        </>
       )}
       {(!group || admin(me)) && (
         <form
@@ -674,24 +691,25 @@ function Group({ view, send, kind }: Props & { kind: GroupKind }) {
 export default function Social(props: Props) {
   const { view, send } = props
   const s = view.social
-  const [tab, select] = useState<Tab>(() =>
-    props.initialSiege ? 'siege' : (s.invites[0]?.group ?? (view.me.zone === 17 ? 'siege' : 'party')),
-  )
-  const last = view.messages.at(-1)
+  const [tab, select] = useState<Tab>(() => (props.initialSiege ? 'siege' : (s.invites[0]?.group ?? 'party')))
+  const last = useFresh(view)
   return (
     <section className="soc">
-      <h2>모임과 성채</h2>
-      <nav>
-        {(Object.keys(label) as Tab[]).map((k) => {
-          const Icon = icons[k]
-          return (
-            <button key={k} aria-pressed={tab === k} onClick={() => select(k)}>
-              <Icon />
-              {label[k]}
-            </button>
-          )
-        })}
-      </nav>
+      {!props.initialSiege && (
+        <nav>
+          {(Object.keys(label) as Tab[])
+            .filter((k) => k !== 'siege')
+            .map((k) => {
+              const Icon = icons[k]
+              return (
+                <button key={k} aria-pressed={tab === k} onClick={() => select(k)}>
+                  <Icon />
+                  {label[k]}
+                </button>
+              )
+            })}
+        </nav>
+      )}
       <Responses {...props} />
       {s.invites.map((v) => (
         <div className="socInvite" key={v.id}>
@@ -721,12 +739,14 @@ export default function Social(props: Props) {
       ) : tab === 'siege' ? (
         <Battle {...props} />
       ) : (
-        <>
-          <Group key={tab} kind={tab} {...props} />
+        <div className={tab === 'party' && s.party ? 'cols two' : ''}>
+          <section>
+            <Group key={tab} kind={tab} {...props} />
+          </section>
           {tab === 'party' && <Raid {...props} />}
-        </>
+        </div>
       )}
-      {last && !last.includes(' › ') && (
+      {last && (
         <div className="socNotice" role="status">
           {last}
         </div>

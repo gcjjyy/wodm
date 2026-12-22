@@ -289,12 +289,15 @@ export function Creator({
           <div className="formation">
             <b />✦<b />
           </div>
-          <h2>{slot ? '캐릭터 선택' : '캐릭터 생성'}</h2>
+          <h2>{slot ? '캐릭터 선택' : '새 캐릭터 만들기'}</h2>
           {heroes.length > 0 && (
             <div className="saved">
               {heroes.map((h, i) => (
                 <button key={h.id} type="button" onClick={() => select(i)} aria-pressed={i === selected}>
-                  {h.name}
+                  <strong>{h.name}</strong>
+                  <small>
+                    Lv.{h.level ?? 1} {jobs[h.job].name}
+                  </small>
                 </button>
               ))}
               {heroes.length < 3 && (
@@ -313,7 +316,7 @@ export function Creator({
             <>
               <div className="part">
                 <h3>
-                  종족 선택 <small>RACE</small>
+                  1. 종족 고르기
                   <button type="button" className="skillsPeek" onClick={() => showGuide(true)}>
                     종족별 직업표 <ChevronRight />
                   </button>
@@ -348,7 +351,7 @@ export function Creator({
               </div>
               <div className="part">
                 <h3>
-                  직업 선택 <small aria-live="polite">{classChoices[a].length} / 10</small>
+                  2. 직업 고르기 <small aria-live="polite">{classChoices[a].length} / 10</small>
                   <button type="button" className="skillsPeek" onClick={() => D(true)}>
                     기술 미리보기 <ChevronRight />
                   </button>
@@ -396,14 +399,14 @@ export function Creator({
               </div>
               <div className="part namePart">
                 <h3>
-                  <label htmlFor="name">캐릭터 이름</label>
+                  <label htmlFor="name">3. 이름 짓기</label>
                   <button
                     type="button"
                     className="lookButton"
                     onClick={() => style(!styling)}
                     aria-expanded={styling}
                   >
-                    {styling ? '꾸미기 닫기' : '외형 · 근무조'}
+                    {styling ? '꾸미기 닫기' : '얼굴 · 옷 꾸미기'}
                   </button>
                 </h3>
                 {styling && (
@@ -526,65 +529,88 @@ export function Creator({
             </button>
             <h2>종족별 직업표</h2>
             <p>원하는 조합을 누르면 두 항목이 함께 선택됩니다.</p>
-            {races.map((race, i) => (
-              <div key={race.name} className="careerRow">
-                <strong>
-                  <Portrait race={i} />
-                  {race.name}
-                </strong>
-                <div>
-                  {classChoices[i].map((index) => (
-                    <button
-                      type="button"
-                      key={index}
-                      aria-pressed={i === a && index === b}
-                      aria-label={race.name + ' ' + jobs[index].name}
-                      onClick={() => {
-                        R(i)
-                        J(index)
-                        showGuide(false)
-                        E('')
-                        chime(360)
-                      }}
-                    >
-                      {jobs[index].name}
-                    </button>
-                  ))}
+            <div className="careerRows">
+              {races.map((race, i) => (
+                <div key={race.name} className="careerRow">
+                  <strong>
+                    <Portrait race={i} />
+                    {race.name}
+                  </strong>
+                  <div>
+                    {classChoices[i].map((index) => (
+                      <button
+                        type="button"
+                        key={index}
+                        aria-pressed={i === a && index === b}
+                        aria-label={race.name + ' ' + jobs[index].name}
+                        onClick={() => {
+                          R(i)
+                          J(index)
+                          showGuide(false)
+                          E('')
+                          chime(360)
+                        }}
+                      >
+                        {jobs[index].name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       )}
       {details && (
         <div className="veil" onClick={() => D(false)}>
-          <div className="window" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="window careerGuide"
+            role="dialog"
+            aria-label="기술 미리보기"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button className="exit" aria-label="닫기" onClick={() => D(false)}>
               <X />
             </button>
             <h2>{j.name}의 기술</h2>
             <Skills job={b} />
             <h3>
-              {r.name} · {racial[a][0]}
+              {r.name} 전용 기술 · {racial[a][0]}
             </h3>
-            <p>{racial[a][1]} · 40초</p>
+            <p>{racial[a][1]} · 재사용 40초</p>
           </div>
         </div>
       )}
       {help && (
         <div className="veil" onClick={() => H(false)}>
-          <div className="window" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="window careerGuide"
+            role="dialog"
+            aria-label="도움말"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button className="exit" aria-label="닫기" onClick={() => H(false)}>
               <X />
             </button>
-            <h2>야간 수장원 안내</h2>
-            <p>
-              종족마다 배울 수 있는 직업이 다릅니다. 자물쇠가 있는 직업에 마우스를 올리면 선택 가능한 종족이
-              보입니다. 종족은 기본 능력을, 직업은 무기와 기술을 결정합니다. 캐릭터를 드래그하면 회전합니다.
-            </p>
-            <p>계정마다 세 명까지 보관됩니다. 다른 기기에서도 같은 아이디로 로그인하세요.</p>
-            <h3>{j.name}의 기술</h3>
-            <Skills job={b} />
+            <h2>캐릭터 만들기 안내</h2>
+            <div className="startGuide">
+              <section>
+                <h3>종족</h3>
+                <p>기본 체력과 공격력을 정합니다. 종족마다 고를 수 있는 직업이 다릅니다.</p>
+              </section>
+              <section>
+                <h3>직업</h3>
+                <p>무기와 기술을 정합니다. 자물쇠가 걸린 직업은 다른 종족으로 고를 수 있습니다.</p>
+              </section>
+              <section>
+                <h3>캐릭터 보관</h3>
+                <p>계정마다 세 명까지 만들 수 있습니다. 다른 기기에서도 같은 아이디로 이어서 합니다.</p>
+              </section>
+              <section>
+                <h3>미리보기</h3>
+                <p>왼쪽 캐릭터를 드래그하면 돌려 볼 수 있습니다.</p>
+              </section>
+            </div>
           </div>
         </div>
       )}

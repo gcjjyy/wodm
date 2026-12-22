@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { CornerDownLeft, Terminal } from 'lucide-react'
+import { CornerDownLeft } from 'lucide-react'
 import { chapters, type Action } from './guide'
 import { isPvP, paths, zones } from '../shared/catalog'
 import { areas, hasExhibit, bit } from '../shared/expedition'
@@ -306,11 +306,6 @@ export default function Dos({ view, act, send, close }: Props) {
           close()
       }}
     >
-      <header>
-        <Terminal />
-        <h2>DOS 명령창</h2>
-        <small>WODM</small>
-      </header>
       <nav>
         {examples.map(([cmd]) => {
           const name = cmd.split(' ')[0]

@@ -13,6 +13,7 @@ import {
 } from '../shared/gear'
 import { jobs } from '../shared/catalog'
 import { lendable, officer, vaultLimit, type VaultCmd } from '../shared/guildVault'
+import { useFresh } from './Window'
 import './gear.css'
 
 const stamp = (at: number) => new Date(at + 9 * 3600000).toISOString().slice(5, 16).replace('T', ' ')
@@ -61,6 +62,7 @@ function Confirm({ label, action }: { label: string; action: () => void }) {
   )
 }
 export default function GuildVault({ view, send }: { view: View; send: (c: Cmd) => void }) {
+  const fresh = useFresh(view)
   const { me, now } = view,
     guild = view.social.guild
   const { entries, mail, log } = view.vault ?? { entries: [], mail: [], log: [] }
@@ -73,13 +75,12 @@ export default function GuildVault({ view, send }: { view: View; send: (c: Cmd) 
   return (
     <div className="gearDesk">
       <div className="gearTop">
-        <h2>길드 창고</h2>
         <span>
-          {entries.length} / {vaultLimit}
+          맡긴 장비 {entries.length} / {vaultLimit}
         </span>
       </div>
       <nav>
-        {['대여', '입고', mail.length ? '우편 ' + mail.length : '우편', '기록'].map((label, n) => {
+        {['빌리기', '맡기기', mail.length ? '우편 ' + mail.length : '우편', '기록'].map((label, n) => {
           const Icon = icons[n]
           return (
             <button key={n} disabled={!guild && n !== 2} aria-pressed={tab === n} onClick={() => set(n)}>
@@ -167,7 +168,7 @@ export default function GuildVault({ view, send }: { view: View; send: (c: Cmd) 
                     </section>
                   )
                 })}
-                {!entries.length && <small>입고에서 첫 장비를 맡겨 보세요.</small>}
+                {!entries.length && <small>맡기기에서 첫 장비를 맡겨 보세요.</small>}
               </div>
             </>
           )}
@@ -239,7 +240,7 @@ export default function GuildVault({ view, send }: { view: View; send: (c: Cmd) 
         </div>
       )}
       <div className="gearToast" role="status">
-        {view.messages.at(-1) ?? '창고 시간은 한국 시간으로 표시됩니다.'}
+        {fresh ?? '창고 시간은 한국 시간으로 표시됩니다.'}
       </div>
     </div>
   )

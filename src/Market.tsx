@@ -32,13 +32,14 @@ import {
   type Item,
 } from '../shared/market'
 import type { Cmd, View } from '../shared/protocol'
+import { useFresh } from './Window'
 import './market.css'
 
 type Props = { trading?: boolean; view: View; send: (cmd: Cmd) => void; close: () => void }
-const tabs = { craft: '제작', gear: '장착', buy: '구매', sell: '판매', log: '기록' }
+const tabs = { craft: '제작', gear: '장착', buy: '사기', sell: '팔기', log: '거래 기록' }
 const icons = { craft: Hammer, gear: Backpack, buy: ShoppingBag, sell: Store, log: Ticket }
 const fmt = (n: number) => n.toLocaleString('ko-KR')
-const description = (item: Item) => {
+export const description = (item: Item) => {
   if (isGear(item)) {
     const { level, power, armor } = gear[item]
     return ['Lv.' + level, power ? '위력 +' + power : '', armor ? '방어 +' + armor : '']
@@ -74,7 +75,7 @@ function Workbench({ view: { me }, send }: Props) {
   return (
     <>
       <div className="mktRow">
-        <b>1회 제작 단위</b>
+        <b>한 번에 만들 개수</b>
         <div className="mktTypes">
           {[1, 5, 10].map((n) => (
             <button key={n} aria-pressed={amount === n} onClick={() => bulk(n)}>
@@ -123,7 +124,6 @@ function Workbench({ view: { me }, send }: Props) {
           )
         })}
       </div>
-      <small>재료는 보유량 / 필요량으로 표시합니다.</small>
     </>
   )
 }
@@ -138,55 +138,57 @@ function Outfit({ view: { me }, send }: Props) {
           위력 +{power} · 방어 +{armor}
         </b>
       </div>
-      {slots.map((slot) => {
-        const current = me.goods?.equipped[slot]
-        const choices = itemKeys.filter(
-          (k) => isGear(k) && gear[k].slot === slot && itemCount(me, k) > 0 && k !== current,
-        )
-        return (
-          <section key={slot}>
-            <h3>{slotNames[slot]}</h3>
-            {current ? (
-              <div className="mktProduct">
-                <Mark item={current} />
-                <div>
-                  <b>{items[current]}</b>
-                  <small>{description(current)}</small>
-                </div>
-                <button
-                  aria-label={items[current] + ' 해제'}
-                  onClick={() => send({ type: 'market', op: 'unequip', slot })}
-                >
-                  해제
-                </button>
-              </div>
-            ) : (
-              <small>장착한 장비가 없습니다.</small>
-            )}
-            {choices.map(
-              (item) =>
-                isGear(item) && (
-                  <div className="mktProduct" key={item}>
-                    <Mark item={item} />
-                    <div>
-                      <b>
-                        {items[item]} ×{itemCount(me, item)}
-                      </b>
-                      <small>{description(item)}</small>
-                    </div>
-                    <button
-                      aria-label={items[item] + ' 장착'}
-                      disabled={me.level < gear[item].level}
-                      onClick={() => send({ type: 'market', op: 'equip', item })}
-                    >
-                      {current ? '교체' : '장착'}
-                    </button>
+      <div className="cols three">
+        {slots.map((slot) => {
+          const current = me.goods?.equipped[slot]
+          const choices = itemKeys.filter(
+            (k) => isGear(k) && gear[k].slot === slot && itemCount(me, k) > 0 && k !== current,
+          )
+          return (
+            <section key={slot}>
+              <h3>{slotNames[slot]}</h3>
+              {current ? (
+                <div className="mktProduct">
+                  <Mark item={current} />
+                  <div>
+                    <b>{items[current]}</b>
+                    <small>{description(current)}</small>
                   </div>
-                ),
-            )}
-          </section>
-        )
-      })}
+                  <button
+                    aria-label={items[current] + ' 해제'}
+                    onClick={() => send({ type: 'market', op: 'unequip', slot })}
+                  >
+                    해제
+                  </button>
+                </div>
+              ) : (
+                <small>장착한 장비가 없습니다.</small>
+              )}
+              {choices.map(
+                (item) =>
+                  isGear(item) && (
+                    <div className="mktProduct" key={item}>
+                      <Mark item={item} />
+                      <div>
+                        <b>
+                          {items[item]} ×{itemCount(me, item)}
+                        </b>
+                        <small>{description(item)}</small>
+                      </div>
+                      <button
+                        aria-label={items[item] + ' 장착'}
+                        disabled={me.level < gear[item].level}
+                        onClick={() => send({ type: 'market', op: 'equip', item })}
+                      >
+                        {current ? '교체' : '장착'}
+                      </button>
+                    </div>
+                  ),
+              )}
+            </section>
+          )
+        })}
+      </div>
       <p>장비를 교체하면 기존 부품은 가방으로 돌아옵니다. 무기 부품은 기본 무기 강화와 별개로 적용됩니다.</p>
     </>
   )
@@ -210,107 +212,112 @@ function Stand({ view, send }: Props) {
     +total <= maxPrice &&
     own.length < listingLimit
   return (
-    <>
-      <div className="mktRow">
-        <b>위탁 판매</b>
-        <span>
-          {own.length} / {listingLimit}칸
-        </span>
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (valid) ask(true)
-        }}
-        onChange={() => ask(false)}
-      >
-        <select
-          aria-label="위탁 판매 품목"
-          value={item}
-          onChange={(e) => {
-            select(e.target.value as Item)
-            quantity('1')
+    <div className="cols two">
+      <section>
+        <div className="mktRow">
+          <b>팔 물건 올리기</b>
+          <span>
+            {own.length} / {listingLimit}칸
+          </span>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (valid) ask(true)
           }}
+          onChange={() => ask(false)}
         >
-          {itemKeys.map((k) => (
-            <option key={k} value={k}>
-              {items[k]} · 보유 {fmt(itemCount(me, k))}개
-            </option>
-          ))}
-        </select>
-        <div className="mktFields">
-          <label>
-            판매 수량
-            <input
-              type="number"
-              min={1}
-              max={limit}
-              required
-              value={amount}
-              onChange={(e) => quantity(e.target.value)}
-            />
-          </label>
-          <label>
-            총 판매가
-            <input
-              type="number"
-              required
-              min={2}
-              max={maxPrice}
-              placeholder="2 이상"
-              value={total}
-              onChange={(e) => price(e.target.value)}
-            />
-          </label>
-        </div>
-        <small>판매 수수료 5% · 크레딧 단위로 올림</small>
-        {valid && (
-          <div className="mktRow">
-            판매 시 정산액 <b>{fmt(+total - saleFee(+total))} 크레딧</b>
+          <select
+            aria-label="위탁 판매 품목"
+            value={item}
+            onChange={(e) => {
+              select(e.target.value as Item)
+              quantity('1')
+            }}
+          >
+            {itemKeys.map((k) => (
+              <option key={k} value={k}>
+                {items[k]} · 보유 {fmt(itemCount(me, k))}개
+              </option>
+            ))}
+          </select>
+          <div className="mktFields">
+            <label>
+              판매 수량
+              <input
+                type="number"
+                min={1}
+                max={limit}
+                required
+                value={amount}
+                onChange={(e) => quantity(e.target.value)}
+              />
+            </label>
+            <label>
+              총 판매가
+              <input
+                type="number"
+                required
+                min={2}
+                max={maxPrice}
+                placeholder="2 이상"
+                value={total}
+                onChange={(e) => price(e.target.value)}
+              />
+            </label>
           </div>
-        )}
-        {confirm && valid ? (
-          <div className="mktCheck">
-            <div>
-              {items[item]} ×{amount} · 총 {fmt(+total)} 크레딧
+          <small>판매 수수료 5% · 크레딧 단위로 올림</small>
+          {valid && (
+            <div className="mktRow">
+              판매 시 정산액 <b>{fmt(+total - saleFee(+total))} 크레딧</b>
             </div>
-            <button type="button" onClick={() => ask(false)}>
-              돌아가기
+          )}
+          {confirm && valid ? (
+            <div className="mktCheck">
+              <div>
+                {items[item]} ×{amount} · 총 {fmt(+total)} 크레딧
+              </div>
+              <button type="button" onClick={() => ask(false)}>
+                돌아가기
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  send({ type: 'market', op: 'list', item, amount: +amount, price: +total })
+                  ask(false)
+                  price('')
+                }}
+              >
+                등록 확정
+              </button>
+            </div>
+          ) : (
+            <button className="mktWide" type="submit" disabled={!valid}>
+              판매 등록
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                send({ type: 'market', op: 'list', item, amount: +amount, price: +total })
-                ask(false)
-                price('')
-              }}
-            >
-              등록 확정
-            </button>
+          )}
+        </form>
+      </section>
+      <section>
+        <h3>내가 팔고 있는 물건</h3>
+        {!own.length && <p>아직 올린 물건이 없습니다.</p>}
+        {own.map((l) => (
+          <div className="mktProduct" key={l.id}>
+            <Mark item={l.item} />
+            <div>
+              <b>
+                {items[l.item]} ×{l.amount}
+              </b>
+              <small>
+                {fmt(l.price)} 크레딧 · 남은 시간 {left(l.expires - view.now)}
+              </small>
+            </div>
+            <button onClick={() => send({ type: 'market', op: 'cancel', id: l.id })}>판매 취소</button>
           </div>
-        ) : (
-          <button className="mktWide" type="submit" disabled={!valid}>
-            위탁 등록
-          </button>
-        )}
-      </form>
-      <h3>판매 중인 물품</h3>
-      {own.map((l) => (
-        <div className="mktProduct" key={l.id}>
-          <Mark item={l.item} />
-          <div>
-            <b>
-              {items[l.item]} ×{l.amount}
-            </b>
-            <small>
-              {fmt(l.price)} 크레딧 · 남은 시간 {left(l.expires - view.now)}
-            </small>
-          </div>
-          <button onClick={() => send({ type: 'market', op: 'cancel', id: l.id })}>판매 취소</button>
-        </div>
-      ))}
-      <p>48시간 동안 등록됩니다. 판매 금액과 취소·만료 물품은 접속 여부와 관계없이 지급합니다.</p>
-    </>
+        ))}
+        <p>48시간 동안 등록됩니다. 판매 금액과 취소·만료 물품은 접속 여부와 관계없이 지급합니다.</p>
+      </section>
+    </div>
   )
 }
 
@@ -333,47 +340,49 @@ function Bazaar({ view, send }: Props) {
         </select>
         <small>단가 낮은 순 · {rows.length}건</small>
       </div>
-      {rows.length === 0 && <p>다른 수장원이 올린 물품이 없습니다. 판매 탭에서 첫 물품을 등록해 보세요.</p>}
-      {rows.map((l) => (
-        <div key={l.id}>
-          <div className="mktProduct">
-            <Mark item={l.item} />
-            <div>
-              <b>
-                {items[l.item]} ×{l.amount}
-              </b>
-              <small>{description(l.item)}</small>
-              <small>
-                {l.name} · {left(l.expires - view.now)} 남음
-              </small>
-            </div>
-            <button disabled={l.price > view.me.credits} onClick={() => choose(l.id)}>
-              구매
-              <small>
-                <Coins />
-                {fmt(l.price)}
-              </small>
-            </button>
-          </div>
-          {l.id === id && (
-            <div className="mktCheck">
+      {rows.length === 0 && <p>다른 플레이어가 올린 물품이 없습니다. 팔기 탭에서 첫 물품을 등록해 보세요.</p>}
+      <div className="mktList">
+        {rows.map((l) => (
+          <div key={l.id}>
+            <div className="mktProduct">
+              <Mark item={l.item} />
               <div>
-                {l.amount}개 전부 <b>{fmt(l.price)} 크레딧</b>
+                <b>
+                  {items[l.item]} ×{l.amount}
+                </b>
+                <small>{description(l.item)}</small>
+                <small>
+                  {l.name} · {left(l.expires - view.now)} 남음
+                </small>
               </div>
-              <button onClick={() => choose('')}>취소</button>
-              <button
-                disabled={l.price > view.me.credits}
-                onClick={() => {
-                  send({ type: 'market', op: 'buy', id: l.id })
-                  choose('')
-                }}
-              >
-                구매 확정
+              <button disabled={l.price > view.me.credits} onClick={() => choose(l.id)}>
+                구매
+                <small>
+                  <Coins />
+                  {fmt(l.price)}
+                </small>
               </button>
             </div>
-          )}
-        </div>
-      ))}
+            {l.id === id && (
+              <div className="mktCheck">
+                <div>
+                  {l.amount}개 전부 <b>{fmt(l.price)} 크레딧</b>
+                </div>
+                <button onClick={() => choose('')}>취소</button>
+                <button
+                  disabled={l.price > view.me.credits}
+                  onClick={() => {
+                    send({ type: 'market', op: 'buy', id: l.id })
+                    choose('')
+                  }}
+                >
+                  구매 확정
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
     </>
   )
 }
@@ -382,14 +391,9 @@ export default function Market(props: Props) {
   const [tab, select] = useState<keyof typeof tabs>(props.trading ? 'buy' : 'craft')
   const { view, send, close } = props
   const { market, me } = view
-  const last = view.messages.at(-1)
+  const last = useFresh(view)
   return (
     <section className="mkt">
-      <h2>중앙홀 공방과 장터</h2>
-      <div className="mktRow walletLine">
-        <Coins />
-        {fmt(me.credits)} 크레딧 <span>광석 {fmt(me.ore)}개</span>
-      </div>
       {me.zone !== 0 ? (
         <button
           className="mktWide"
@@ -404,7 +408,7 @@ export default function Market(props: Props) {
       ) : (
         <>
           <nav>
-            {(Object.keys(tabs) as (keyof typeof tabs)[]).map((k) => {
+            {(props.trading ? (['buy', 'sell', 'log'] as const) : (['craft', 'gear'] as const)).map((k) => {
               const Icon = icons[k]
               return (
                 <button key={k} aria-pressed={tab === k} onClick={() => select(k)}>
@@ -414,7 +418,7 @@ export default function Market(props: Props) {
               )
             })}
           </nav>
-          {last && !last.includes(' › ') && (
+          {last && (
             <div role="status" className="mktNotice">
               {last}
             </div>

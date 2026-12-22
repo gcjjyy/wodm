@@ -22,43 +22,32 @@ import { roads, nearRoad } from '../shared/journey'
 import { gearSkill } from '../shared/gear'
 import Trial from './Trial'
 import Escort, { EscortStatus } from './Escort'
-import { LayoutGrid, MessageCircle, Home, BookMarked } from 'lucide-react'
+import { LayoutGrid, MessageCircle, Home } from 'lucide-react'
 import Expedition from './Expedition'
 import Boot from './Boot'
 import Social, { SiegeHUD, CommunityHUD } from './Social'
 import Market from './Market'
 import { isPvP } from '../shared/catalog'
-import { Disc3, Store } from 'lucide-react'
+import { Disc3, Shirt } from 'lucide-react'
 import { CameraRig } from './camera'
 import { LocalMotion, worldDirection } from './movement'
 import { Mountain, LocateFixed, RotateCcw, RotateCw, ZoomIn, ZoomOut, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import {
-  Backpack,
-  BookOpen,
-  Castle,
-  Compass,
-  FlaskRound,
-  X,
-  Swords,
-  Gem,
-  ScrollText,
-  LogOut,
-  Map,
-  MessageSquare,
-  Hammer,
-  Coins,
-} from 'lucide-react'
+import { Backpack, BookOpen, Compass, X, Swords, ScrollText, Map, MessageSquare } from 'lucide-react'
 import type { Cmd, View, Point } from '../shared/protocol'
-import { jobs, npcs, races, zones, paths, racial } from '../shared/catalog'
+import { jobs, npcs, zones, paths, racial } from '../shared/catalog'
 import Scene from './Scene'
-import { Portrait, Volume, emblems } from './Creator'
+import { Portrait } from './Creator'
 import { SkillBook, CombatBar } from './Combat'
 import { defaultKeys, skillKey } from '../shared/skillKeys'
 import { chime } from './visual'
 import './game.css'
 import './adventure.css'
 import './combat.css'
+import { Frame, alerts, panelOf } from './Window'
+import Bag from './Bag'
+import Help from './Help'
+import './frame.css'
 type Props = { view: View; send: (cmd: Cmd) => void; quit: () => void }
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 const security = (zone: number) =>
@@ -237,8 +226,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
   const ally = v.players.find((b) => b.id === other)
   const target = v.mobs.concat(v.players).find((b) => b.id === m.target)
   const waiting = Math.max(m.detainedUntil || 0, m.pvpUntil || 0)
-  const job = jobs[m.job],
-    I = emblems[m.job]
+  const job = jobs[m.job]
   const atHome = m.zone === 0
   const practice = m.field?.practice !== undefined
   const distancePoint = m.carrying ? { x: 0, z: 15 } : v.disk
@@ -638,6 +626,32 @@ export default function Game({ view: v, send: write, quit }: Props) {
       say(recent)
   }, [recent])
   const hitbox = !!panel || !m.hp
+  const frame = m.hp > 0 ? panelOf(panel) : undefined
+  const badges = alerts(v)
+  const wrap = (content: React.ReactNode) =>
+    frame ? (
+      <Frame id={frame} view={v} open={show} close={() => P('')}>
+        {content}
+      </Frame>
+    ) : (
+      content
+    )
+  // The person E would reach, shown only when they are close enough to matter.
+  const neighbor = npcs
+    .map((n, i) => ({ n, i, d: dist(n, m) }))
+    .filter(({ n, d }) => n.zone === m.zone && d < 4.5)
+    .sort((a, b) => a.d - b.d)[0]
+  const prompt = crossing || edge || aiming !== undefined || practice || inRelay(m) ? undefined : neighbor
+  const setting = (key: string, value: string) => localStorage.setItem('wodm.' + key, value)
+  // New players see how to walk until they have walked once.
+  const spawn = useRef({ x: m.x, z: m.z })
+  const [walked, learned] = useState(() => m.level > 2 || localStorage.getItem('wodm.walked') === 'on')
+  const moved = walked || dist(spawn.current, m) > 2
+  useEffect(() => {
+    if (!moved || walked) return
+    setting('walked', 'on')
+    learned(true)
+  }, [moved])
   const trade = v.offer
   return (
     <div
@@ -741,16 +755,17 @@ export default function Game({ view: v, send: write, quit }: Props) {
         <div className="camtools glass">
           {(
             [
-              ['왼쪽 회전', RotateCcw, () => rig.rotate(120, 0)],
-              ['오른쪽 회전', RotateCw, () => rig.rotate(-120, 0)],
-              ['내 캐릭터로 복귀 [Home]', LocateFixed, () => rig.reset()],
-              ['확대', ZoomIn, () => rig.scale(0.84)],
-              ['축소', ZoomOut, () => rig.scale(1.18)],
-              ['원경 보기', Mountain, () => rig.panorama()],
+              ['왼쪽 회전', '왼쪽', RotateCcw, () => rig.rotate(120, 0)],
+              ['오른쪽 회전', '오른쪽', RotateCw, () => rig.rotate(-120, 0)],
+              ['내 캐릭터로 복귀 [Home]', '내 위치', LocateFixed, () => rig.reset()],
+              ['확대', '확대', ZoomIn, () => rig.scale(0.84)],
+              ['축소', '축소', ZoomOut, () => rig.scale(1.18)],
+              ['원경 보기', '멀리', Mountain, () => rig.panorama()],
             ] as const
-          ).map(([label, Icon, action]) => (
+          ).map(([label, short, Icon, action]) => (
             <button key={label} aria-label={label} title={label} onClick={action}>
               <Icon />
+              <span>{short}</span>
             </button>
           ))}
         </div>
@@ -764,7 +779,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
           {m.zone !== 0 && (
             <button className="glass" onClick={() => act('go:0')}>
               <Home />
-              {waiting > v.now && m.zone !== 17 && !m.carrying ? '귀환 디스크' : '귀환'}
+              {waiting > v.now && m.zone !== 17 && !m.carrying ? '귀환 디스크' : '중앙홀로'} <kbd>R</kbd>
             </button>
           )}
           {m.zone === 3 && v.disk && !m.carrying && (
@@ -779,8 +794,8 @@ export default function Game({ view: v, send: write, quit }: Props) {
             <Compass />
             <span>
               <strong>{zones[m.zone]}</strong>
-              <small className={isPvP(m.zone) ? 'danger' : ''}>
-                {security(m.zone)}　
+              <small>
+                <em className={isPvP(m.zone) ? 'danger' : ''}>{security(m.zone)}</em>
                 {m.zone === 0
                   ? m.x < -5
                     ? '서쪽 장터'
@@ -792,7 +807,9 @@ export default function Game({ view: v, send: write, quit }: Props) {
                     : paths[m.zone]}
               </small>
             </span>
-            <small>M</small>
+            <span className="mapCall">
+              지도 <kbd>M</kbd>
+            </span>
           </button>
           {practice ? (
             <button className="fieldStop glass" onClick={() => send({ type: 'field', op: 'exit' })}>
@@ -858,6 +875,23 @@ export default function Game({ view: v, send: write, quit }: Props) {
             <Bar cls="hp" value={target.hp} max={target.maxHp} />
           </button>
         )}
+        {prompt && !m.target && (
+          <button className="interact glass" onClick={() => act(`npc:${prompt.i}`)}>
+            <kbd>E</kbd>
+            {prompt.n.name} · 대화하기
+          </button>
+        )}
+        {!moved && !prompt && (
+          <div className="walkHint glass">
+            <span className="keys">
+              <kbd>W</kbd>
+              <kbd>A</kbd>
+              <kbd>S</kbd>
+              <kbd>D</kbd>
+            </span>
+            또는 바닥을 눌러 걷기
+          </div>
+        )}
         {note && !v.mobs.some((b) => b.hazard) && !m.field?.channel && <div className="toast">{note}</div>}
         <div className="actions">
           {v.social.invites.length > 0 && (
@@ -869,10 +903,10 @@ export default function Game({ view: v, send: write, quit }: Props) {
           {(
             [
               ['bag', '가방', 'I', Backpack],
+              ['gear', '장비', 'U', Shirt],
               ['skills', '기술', 'K', BookOpen],
               ['map', '지도', 'M', Map],
               ['journal', '의뢰', 'J', ScrollText],
-              ['story', '이야기', '', BookMarked],
               ['menu', '메뉴', '', LayoutGrid],
             ] as const
           ).map(([p, l, k, Icon]) => (
@@ -886,8 +920,9 @@ export default function Game({ view: v, send: write, quit }: Props) {
               <Icon />
               {l}
               {k && <kbd>{k}</kbd>}
-              {p === 'menu' && v.social.invites.length > 0 && (
-                <b className="invites">{v.social.invites.length}</b>
+              {p === 'journal' && badges.journal && <b className="invites">!</b>}
+              {p === 'menu' && Object.keys(badges).some((k) => k !== 'journal') && (
+                <b className="invites">!</b>
               )}
             </button>
           ))}
@@ -940,17 +975,17 @@ export default function Game({ view: v, send: write, quit }: Props) {
             role="dialog"
             aria-modal="true"
             key={panel}
-            className="window"
+            className={frame ? 'window framed' : 'window'}
             onClick={(e) => e.stopPropagation()}
           >
-            {m.hp > 0 && (
+            {m.hp > 0 && !frame && (
               <button className="exit" onClick={() => P('')} aria-label="닫기">
                 <X />
               </button>
             )}
             {m.hp <= 0 ? (
               <>
-                <h2>기록 신호 소실</h2>
+                <h2>쓰러졌습니다</h2>
                 {m.field?.lastLoss && <p>{m.field.lastLoss}</p>}
                 {seconds(m.downUntil ?? 0) > 0 && (
                   <p>
@@ -973,7 +1008,7 @@ export default function Game({ view: v, send: write, quit }: Props) {
                 <p>
                   {v.social.siege.formal?.role === 'active' && m.zone === 17
                     ? '성채에서 ' + seconds(v.social.siege.formal.waveAt) + '초 뒤 부활합니다.'
-                    : '쓰러졌습니다. 중앙홀에서 다시 시작할 수 있습니다.'}
+                    : '다시 일어날 곳을 고르세요.'}
                 </p>
                 <button
                   className="gold"
@@ -987,409 +1022,306 @@ export default function Game({ view: v, send: write, quit }: Props) {
                 </button>
               </>
             ) : (
-              <>
-                {panel === 'escapeDisk' && <Field supplies view={v} send={send} close={() => P('')} />}
-                {panel === 'field' && <Field view={v} send={send} close={() => P('')} />}
-                {panel === 'dos' && <Dos {...controls} close={() => P('')} />}
-                {panel === 'vault' && <GuildVault view={v} send={send} />}
-                {panel === 'bestiary' && (
-                  <Bestiary view={v} send={send} travel={requestTravel} close={() => P('')} />
-                )}
-                {panel === 'board' && <Board view={v} send={send} close={() => P('')} />}
-                {panel === 'relay' && <Relay {...controls} walk={walk} />}
-                {panel === 'camp' && <Camp {...controls} walk={walk} />}
-                {panel === 'booth' && (
-                  <Booth view={v} send={send} walk={walk} personal={() => P('personal')} />
-                )}
-                {(panel === 'gear' || panel === 'personal') && (
-                  <Gear
-                    view={v}
-                    send={send}
-                    personal={panel === 'personal'}
-                    resume={tracking?.spec}
-                    source={(zone, spec, mat) => {
-                      if (zone === m.zone) {
-                        track({ zone, spec, mat })
-                        P('')
-                      } else {
-                        pendingRecipe.current = { zone, spec, mat }
-                        requestTravel(zone)
-                      }
-                    }}
-                  />
-                )}
-                {panel === 'season' && (
-                  <Season view={v} send={send} travel={requestTravel} close={() => P('')} />
-                )}
-                {panel === 'menu' && <Menu {...controls} quit={quit} />}
-                {panel === 'people' && <People {...controls} />}
-                {panel === 'walker' &&
-                  (() => {
-                    const n = resident(Number(other.slice(7)), v.now)
-                    return (
-                      <section className="walkTalk">
-                        <small>중앙홀 · 광장 주민</small>
-                        <h2>{n.name}</h2>
-                        <p>{n.line}</p>
-                        <div className="choices">
-                          <button className="chosen" onClick={() => act(n.action)}>
-                            {n.label}
-                          </button>
-                          <button onClick={() => act('people')}>다른 주민 찾기</button>
-                        </div>
-                      </section>
-                    )
-                  })()}
-                {panel === 'outbox' && <Outbox {...controls} />}
-                {panel === 'npc' && <Dialogue index={npc} {...controls} />}
-                {(panel === 'story' || panel === 'letter') && (
-                  <Archive {...controls} initial={panel === 'letter' ? page : undefined} />
-                )}
-                {(panel === 'shop' || panel === 'forge') && (
-                  <Service {...controls} shop={panel === 'shop'} weapon={weapons[m.job]} />
-                )}
-                {panel === 'escort' && <Escort view={v} send={send} close={() => P('')} />}
-                {panel === 'shortEscort' && (
-                  <>
-                    <h2>호위 시간 부족</h2>
-                    <p>지금 반납하면 호위비가 운반자에게 돌아갑니다.</p>
-                    <button className="gold" onClick={() => P('escort')}>
-                      동행 조건 확인
-                    </button>
-                    <button
-                      className="also"
-                      onClick={() => {
-                        P('')
-                        send({ type: 'deliver' })
-                      }}
-                    >
-                      지금 반납하고 호위비 반환
-                    </button>
-                  </>
-                )}
-                {panel === 'trial' && <PartyTrial view={v} send={send} />}
-                {panel === 'trial' && (
-                  <Trial view={v} send={send} travel={requestTravel} close={() => P('')} />
-                )}
-                {(panel === 'journal' || panel === 'gallery' || panel === 'clue') && (
-                  <Expedition
-                    view={v}
-                    send={send}
-                    close={() => P('')}
-                    travel={requestTravel}
-                    initialArea={panel === 'clue' ? page : undefined}
-                    gallery={panel === 'gallery'}
-                    meet={(i) => act(`npc:${i}`)}
-                  />
-                )}
-                {(panel === 'social' || panel === 'siege') && (
-                  <Social initialSiege={panel === 'siege'} view={v} send={send} close={() => P('')} />
-                )}
-                {panel === 'boot' && <Boot view={v} send={send} close={() => P('')} />}
-                {(panel === 'market' || panel === 'trading') && (
-                  <Market trading={panel === 'trading'} view={v} send={send} close={() => P('')} />
-                )}
-                {panel === 'map' && (
-                  <>
-                    <ZoneGuide
-                      {...controls}
-                      walk={walk}
-                      march={march}
-                      foot={takeRoad}
-                      express={(zone) => {
-                        setRoute({ zone, op: 'express' })
-                        P('cross')
+              wrap(
+                <>
+                  {panel === 'escapeDisk' && <Field supplies view={v} send={send} close={() => P('')} />}
+                  {panel === 'field' && <Field view={v} send={send} close={() => P('')} />}
+                  {panel === 'dos' && <Dos {...controls} close={() => P('')} />}
+                  {panel === 'vault' && <GuildVault view={v} send={send} />}
+                  {panel === 'bestiary' && (
+                    <Bestiary view={v} send={send} travel={requestTravel} close={() => P('')} />
+                  )}
+                  {panel === 'board' && <Board view={v} send={send} close={() => P('')} />}
+                  {panel === 'relay' && <Relay {...controls} walk={walk} />}
+                  {panel === 'camp' && <Camp {...controls} walk={walk} />}
+                  {panel === 'booth' && (
+                    <Booth view={v} send={send} walk={walk} personal={() => P('personal')} />
+                  )}
+                  {(panel === 'gear' || panel === 'personal') && (
+                    <Gear
+                      view={v}
+                      send={send}
+                      personal={panel === 'personal'}
+                      resume={tracking?.spec}
+                      source={(zone, spec, mat) => {
+                        if (zone === m.zone) {
+                          track({ zone, spec, mat })
+                          P('')
+                        } else {
+                          pendingRecipe.current = { zone, spec, mat }
+                          requestTravel(zone)
+                        }
                       }}
                     />
-                  </>
-                )}
-                {panel === 'cross' && route && (
-                  <>
-                    <h2>
-                      {zones[route.zone]} · {route.op === 'road' ? '도보 이동' : '서쪽 급행'}
-                    </h2>
-                    <p>
-                      {isPvP(route.zone)
-                        ? '자유 PvP · 시민 선공 시 범죄 +10, 불법 처치 시 +40. 사망 시 내구도와 경험치를 잃을 수 있습니다.'
-                        : '보호 지역 · 다른 수장원에게 공격받지 않습니다.'}
-                    </p>
-                    <p>
-                      {route.op === 'express'
-                        ? '서쪽 거점에 바로 도착합니다. 일반 입구로 가는 지도 이동은 무료입니다.'
-                        : '통로를 건너 반대편 표지로 이동합니다.'}
-                    </p>
-                    <button
-                      className="gold"
-                      disabled={waiting > v.now || m.carrying}
-                      onClick={() => {
-                        P('')
-                        send({ type: 'field', ...route })
-                      }}
-                    >
-                      {m.carrying
-                        ? '운반 중 이동 불가'
-                        : waiting > v.now
-                          ? '이동 제한 ' + seconds(waiting) + '초'
-                          : route.op === 'road'
-                            ? '통로 건너기'
-                            : '60 Cr 지불하고 전송'}
-                    </button>
-                  </>
-                )}
-                {panel === 'risk' && (
-                  <>
-                    <h2>{zones[riskZone]} · 자유 PvP</h2>
-                    <p>
-                      다른 수장원이 공격할 수 있습니다. 시민을 선공하면 범죄 점수와 현상금이 붙습니다.
-                      {riskZone === 3 && ' 사망 시 운반 중인 청색 디스켓을 떨어뜨립니다.'}
-                    </p>
-                    <p>
-                      선공 +10점 · 불법 처치 +40점 · 50점부터 수배
-                      <br />
-                      몬스터에게 사망하면 경험치 1%와 내구도 3을 잃습니다. 수배 중에는 경험치 2%와 내구도 5를
-                      잃습니다. 레벨은 내려가지 않습니다.
-                    </p>
-                    <button className="gold" onClick={() => travel(riskZone)}>
-                      위험을 확인하고 입장
-                    </button>
-                  </>
-                )}
-                {panel === 'skills' && <SkillBook view={v} send={send} trigger={trigger} />}
-                {panel === 'bag' && (
-                  <>
-                    <h2>{m.name}의 가방</h2>
-                    <p>
-                      Lv. {m.level}　{races[m.race].name} {job.name}　·　경험치 {m.xp} / {m.nextXp}
-                    </p>
-                    <h3>
-                      <I />
-                      {weapons[m.job]} +{m.plus}
-                    </h3>
-                    {m.trial?.title && <p>칭호 · {m.trial.title}</p>}
-                    <p>
-                      {m.broken ? '균열 · ' : ''}강화 보너스 +{m.broken ? 0 : m.plus * 3}% · +3까지 성공률
-                      100%
-                    </p>
-                    <div className="wallet">
-                      <Coins />
-                      {m.credits} Cr <Gem />
-                      광석 {m.ore} <FlaskRound />
-                      {m.potions}병
-                    </div>
-                    <button className="gold" onClick={() => P('gear')}>
-                      장비 · 창고 · 제작 [U]
-                    </button>
-                    <div className="shops bagtools">
-                      <button onClick={() => P('market')}>
-                        <Store />
-                        제작 · 거래소<small>T</small>
-                      </button>
-                      <button onClick={() => P('boot')}>
-                        <Disc3 />
-                        부팅 디스켓<small>Lv. 10 · B</small>
-                      </button>
-                    </div>
-                    {atHome ? (
-                      <div className="shops">
-                        <button onClick={() => act('forge')}>
-                          <Hammer />
-                          무기 강화 · 수리<small>피시키드</small>
-                        </button>
-                        <button onClick={() => act('shop')}>
-                          <FlaskRound />
-                          물약 구매<small>12 Cr</small>
-                        </button>
-                        {!m.exhibit && (
-                          <button onClick={() => act('npc:0')}>
-                            <Castle />
-                            하늘소와 대화<small>정원 사냥 {Math.min(m.kills, 3)}/3</small>
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <button className="gold" onClick={() => act('go:0')}>
-                        중앙홀로 귀환 [R]
-                      </button>
-                    )}
-                    <button className="return" onClick={quit}>
-                      <LogOut /> 캐릭터 선택으로
-                    </button>
-                  </>
-                )}
-                {panel === 'help' && (
-                  <>
-                    <h2>야간 수장원 안내</h2>
-                    <section className="readingOptions">
-                      <label>
-                        창과 대화 글자 크기
-                        <select
-                          aria-label="창과 대화 글자 크기"
-                          value={size}
-                          onChange={(e) => {
-                            setSize(+e.target.value)
-                            localStorage.setItem('wodm.text', e.target.value)
-                          }}
-                        >
-                          {[100, 120, 140, 160].map((n) => (
-                            <option value={n} key={n}>
-                              {n}%
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        고대비 표시
-                        <input
-                          type="checkbox"
-                          checked={contrast}
-                          onChange={(e) => {
-                            setContrast(e.target.checked)
-                            localStorage.setItem('wodm.contrast', e.target.checked ? 'on' : 'off')
-                          }}
-                        />
-                      </label>
-                      <label>
-                        전투 섬광 줄이기
-                        <input
-                          type="checkbox"
-                          checked={calm}
-                          onChange={(e) => {
-                            setCalm(e.target.checked)
-                            localStorage.setItem('wodm.calm', e.target.checked ? 'on' : 'off')
-                          }}
-                        />
-                      </label>
-                    </section>
-                    <p>
-                      바닥 클릭 · WASD 이동 / 우클릭 · Esc 정지
-                      <br />
-                      왼쪽 드래그 · 방향키로 화면 이동
-                      <br />
-                      오른쪽 드래그로 시점 회전 · 높이 조절
-                      <br />
-                      휠로 확대 · Home으로 내 캐릭터에 복귀
-                      <br />
-                      터치 한 손가락 이동 · 두 손가락 회전과 확대
-                    </p>
-                    <p>
-                      몬스터 클릭 · Space로 가까운 적 공격
-                      <br />
-                      기술 {(m.keys ?? defaultKeys).split('').join(' · ')}　Q 물약
-                      <br />
-                      K에서 단축키 변경 · 이동하면서 공격 가능
-                      <br />E 근처 주민과 대화 · I 가방 및 강화 · K 기술 · M 지도 · R 귀환
-                      <br />J 의뢰 수첩 · G 파티와 길드
-                      <br />T 부품과 거래소 · B 부팅 디스켓
-                      <br />U 장비와 창고 · N 훈련실과 구조 · L 시즌 달력
-                      <br />
-                      전체 메뉴의 모집 게시판에서 동료 찾기
-                    </p>
-                    <p>
-                      다른 수장원의 이름을 눌러 거래하거나 분쟁 지역에서 공격하세요. 늪 북쪽의 디스켓을 남쪽
-                      검수대로 옮기면 보상을 받습니다. 가까이서 E를 누르세요.
-                    </p>
-                    <p>
-                      Enter로 채팅합니다. / 키로 DOS 명령창을 엽니다. DIR, MAP, TYPE, PARTY, COPY, HELP를
-                      지원합니다.
-                    </p>
-                    <a
-                      href="https://cafe.naver.com/olddos"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="cafeLink"
-                    >
-                      <img src="/olddos.png" alt="" />
-                      도스박물관 카페 방문 ↗
-                    </a>
-                    <div className="controls">
-                      <Volume />
-                      <button className="return" onClick={quit}>
-                        <LogOut />
-                        캐릭터 선택으로
-                      </button>
-                    </div>
-                  </>
-                )}
-                {panel === 'player' &&
-                  (!ally ? (
-                    <p>상대가 자리를 떠났습니다.</p>
-                  ) : (
+                  )}
+                  {panel === 'season' && (
+                    <Season view={v} send={send} travel={requestTravel} close={() => P('')} />
+                  )}
+                  {panel === 'menu' && <Menu {...controls} quit={quit} />}
+                  {panel === 'people' && <People {...controls} />}
+                  {panel === 'walker' &&
+                    (() => {
+                      const n = resident(Number(other.slice(7)), v.now)
+                      return (
+                        <section className="walkTalk">
+                          <small>중앙홀 · 광장 주민</small>
+                          <h2>{n.name}</h2>
+                          <p>{n.line}</p>
+                          <div className="choices">
+                            <button className="chosen" onClick={() => act(n.action)}>
+                              {n.label}
+                            </button>
+                            <button onClick={() => act('people')}>다른 주민 찾기</button>
+                          </div>
+                        </section>
+                      )
+                    })()}
+                  {panel === 'outbox' && <Outbox {...controls} />}
+                  {panel === 'npc' && <Dialogue index={npc} {...controls} />}
+                  {(panel === 'story' || panel === 'letter') && (
+                    <Archive {...controls} initial={panel === 'letter' ? page : undefined} />
+                  )}
+                  {(panel === 'shop' || panel === 'forge') && (
+                    <Service {...controls} shop={panel === 'shop'} weapon={weapons[m.job]} />
+                  )}
+                  {panel === 'escort' && <Escort view={v} send={send} close={() => P('')} />}
+                  {panel === 'shortEscort' && (
                     <>
-                      <h2>{ally.name}</h2>
+                      <h2>호위 시간 부족</h2>
+                      <p>지금 반납하면 호위비가 운반자에게 돌아갑니다.</p>
+                      <button className="gold" onClick={() => P('escort')}>
+                        동행 조건 확인
+                      </button>
+                      <button
+                        className="also"
+                        onClick={() => {
+                          P('')
+                          send({ type: 'deliver' })
+                        }}
+                      >
+                        지금 반납하고 호위비 반환
+                      </button>
+                    </>
+                  )}
+                  {panel === 'trial' && <PartyTrial view={v} send={send} />}
+                  {panel === 'trial' && (
+                    <Trial view={v} send={send} travel={requestTravel} close={() => P('')} />
+                  )}
+                  {(panel === 'journal' || panel === 'gallery' || panel === 'clue') && (
+                    <Expedition
+                      view={v}
+                      send={send}
+                      close={() => P('')}
+                      travel={requestTravel}
+                      initialArea={panel === 'clue' ? page : undefined}
+                      gallery={panel === 'gallery'}
+                      read={(i) => act(`clue:${i}`)}
+                      meet={(i) => act(`npc:${i}`)}
+                    />
+                  )}
+                  {(panel === 'social' || panel === 'siege') && (
+                    <Social initialSiege={panel === 'siege'} view={v} send={send} close={() => P('')} />
+                  )}
+                  {panel === 'boot' && <Boot view={v} send={send} close={() => P('')} />}
+                  {(panel === 'market' || panel === 'trading') && (
+                    <Market trading={panel === 'trading'} view={v} send={send} close={() => P('')} />
+                  )}
+                  {panel === 'map' && (
+                    <>
+                      <ZoneGuide
+                        {...controls}
+                        walk={walk}
+                        march={march}
+                        foot={takeRoad}
+                        express={(zone) => {
+                          setRoute({ zone, op: 'express' })
+                          P('cross')
+                        }}
+                      />
+                    </>
+                  )}
+                  {panel === 'cross' && route && (
+                    <>
+                      <h2>
+                        {zones[route.zone]}
+                        {route.op === 'road' ? '로 건너갈까요?' : ' 서쪽 입구로 갈까요?'}
+                      </h2>
                       <p>
-                        Lv.{ally.level} {jobs[ally.job!].name}　거리 {dist(m, ally).toFixed(1)}m · 현상금{' '}
-                        {ally.bounty}
+                        {isPvP(route.zone)
+                          ? '자유 PvP · 시민 선공 시 범죄 +10, 불법 처치 시 +40. 사망 시 내구도와 경험치를 잃을 수 있습니다.'
+                          : '보호 지역 · 다른 플레이어에게 공격받지 않습니다.'}
                       </p>
-                      {v.social.party?.members.some((q) => q.id === ally.id) &&
-                        job.skills.map((s, index) =>
-                          s.kind === 'heal' && gearSkill(m, s).level <= m.level ? (
+                      <p>
+                        {route.op === 'express'
+                          ? '서쪽 거점에 바로 도착합니다. 일반 입구로 가는 지도 이동은 무료입니다.'
+                          : '통로를 건너 반대편 표지로 이동합니다.'}
+                      </p>
+                      <button
+                        className="gold"
+                        disabled={waiting > v.now || m.carrying}
+                        onClick={() => {
+                          P('')
+                          send({ type: 'field', ...route })
+                        }}
+                      >
+                        {m.carrying
+                          ? '운반 중 이동 불가'
+                          : waiting > v.now
+                            ? '이동 제한 ' + seconds(waiting) + '초'
+                            : route.op === 'road'
+                              ? '통로 건너기'
+                              : '60 Cr 지불하고 전송'}
+                      </button>
+                    </>
+                  )}
+                  {panel === 'risk' && (
+                    <>
+                      <h2>{zones[riskZone]}에 들어갈까요?</h2>
+                      <p className="riskLead">
+                        <Swords />
+                        다른 플레이어가 나를 공격할 수 있는 지역입니다.
+                      </p>
+                      <div className="riskFacts">
+                        <section>
+                          <h3>내가 쓰러지면</h3>
+                          <p>경험치 1%와 내구도 3을 잃습니다. 레벨은 내려가지 않습니다.</p>
+                          {riskZone === 3 && <p>운반 중인 청색 디스켓도 떨어뜨립니다.</p>}
+                        </section>
+                        <section>
+                          <h3>내가 먼저 공격하면</h3>
+                          <p>
+                            범죄 점수 10점, 처치하면 40점이 쌓이고 현상금이 붙습니다. 50점부터 수배되어 경험치
+                            2%와 내구도 5를 잃습니다.
+                          </p>
+                        </section>
+                      </div>
+                      <button className="gold" onClick={() => travel(riskZone)}>
+                        위험을 확인하고 입장
+                      </button>
+                    </>
+                  )}
+                  {panel === 'skills' && <SkillBook view={v} send={send} trigger={trigger} />}
+                  {panel === 'bag' && (
+                    <Bag view={v} weapon={weapons[m.job]} act={act} open={show} drink={drink} quit={quit} />
+                  )}
+                  {panel === 'help' && (
+                    <Help
+                      keys={m.keys}
+                      size={size}
+                      setSize={(n) => {
+                        setSize(n)
+                        setting('text', String(n))
+                      }}
+                      contrast={contrast}
+                      setContrast={(on) => {
+                        setContrast(on)
+                        setting('contrast', on ? 'on' : 'off')
+                      }}
+                      calm={calm}
+                      setCalm={(on) => {
+                        setCalm(on)
+                        setting('calm', on ? 'on' : 'off')
+                      }}
+                      quit={quit}
+                    />
+                  )}
+                  {panel === 'player' &&
+                    (!ally ? (
+                      <p>상대가 자리를 떠났습니다.</p>
+                    ) : (
+                      <>
+                        <h2>{ally.name}</h2>
+                        <p>
+                          Lv.{ally.level} {jobs[ally.job!].name}　거리 {dist(m, ally).toFixed(1)}m · 현상금{' '}
+                          {ally.bounty}
+                        </p>
+                        <div className="cols two">
+                          <section>
+                            {v.social.party?.members.some((q) => q.id === ally.id) &&
+                              job.skills.map((s, index) =>
+                                s.kind === 'heal' && gearSkill(m, s).level <= m.level ? (
+                                  <button
+                                    className="gold"
+                                    key={index}
+                                    disabled={
+                                      !ally.hp ||
+                                      ally.hp === ally.maxHp ||
+                                      m.cds[index] > v.now ||
+                                      m.mp < s.mp ||
+                                      dist(m, ally) > 10
+                                    }
+                                    onClick={() => {
+                                      send({ type: 'skill', index, id: ally.id })
+                                      P('')
+                                    }}
+                                  >
+                                    {s.name} · 동료 회복 {s.mp} MP · 10m
+                                  </button>
+                                ) : null,
+                              )}
+                            <PeerActions view={v} send={send} ally={ally} close={() => P('')} />
+                          </section>
+                          <section>
+                            <h3>광석 판매 · 보유 {m.ore}개</h3>
+                            <div className="offer">
+                              <label>
+                                수량
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={amount}
+                                  onChange={(e) => amt(e.target.value)}
+                                />
+                              </label>
+                              <label>
+                                총 판매가
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={price}
+                                  onChange={(e) => cost(e.target.value)}
+                                />
+                              </label>
+                            </div>
                             <button
                               className="gold"
-                              key={index}
                               disabled={
-                                !ally.hp ||
-                                ally.hp === ally.maxHp ||
-                                m.cds[index] > v.now ||
-                                m.mp < s.mp ||
-                                dist(m, ally) > 10
+                                !!trade ||
+                                dist(m, ally) > 6 ||
+                                !(
+                                  Number.isInteger(+amount) &&
+                                  +amount > 0 &&
+                                  +amount <= m.ore &&
+                                  Number.isInteger(+price) &&
+                                  +price > 0 &&
+                                  +price <= 999999
+                                )
                               }
                               onClick={() => {
-                                send({ type: 'skill', index, id: ally.id })
+                                send({ type: 'offer', id: ally.id, amount: +amount, price: +price })
                                 P('')
                               }}
                             >
-                              {s.name} · 동료 회복 {s.mp} MP · 10m
+                              판매 제안하기 (6m 이내)
                             </button>
-                          ) : null,
-                        )}
-                      <PeerActions view={v} send={send} ally={ally} close={() => P('')} />
-                      <h3>광석 판매 · 보유 {m.ore}개</h3>
-                      <div className="offer">
-                        <label>
-                          수량
-                          <input type="number" min="1" value={amount} onChange={(e) => amt(e.target.value)} />
-                        </label>
-                        <label>
-                          총 판매가
-                          <input type="number" min="1" value={price} onChange={(e) => cost(e.target.value)} />
-                        </label>
-                      </div>
-                      <button
-                        className="gold"
-                        disabled={
-                          !!trade ||
-                          dist(m, ally) > 6 ||
-                          !(
-                            Number.isInteger(+amount) &&
-                            +amount > 0 &&
-                            +amount <= m.ore &&
-                            Number.isInteger(+price) &&
-                            +price > 0 &&
-                            +price <= 999999
-                          )
-                        }
-                        onClick={() => {
-                          send({ type: 'offer', id: ally.id, amount: +amount, price: +price })
-                          P('')
-                        }}
-                      >
-                        6m 이내 판매 제안
-                      </button>
-                      {(isPvP(m.zone) || m.zone === 17) && (
-                        <button
-                          className="attack"
-                          onClick={() => {
-                            send({ type: 'attack', id: ally.id, pvp: true })
-                            P('')
-                          }}
-                        >
-                          <Swords />
-                          {m.zone === 17 ? '상대 길드 공격' : '공격하기 · 시민 선공 시 현상금 부과'}
-                        </button>
-                      )}
-                    </>
-                  ))}
-              </>
+                            {(isPvP(m.zone) || m.zone === 17) && (
+                              <button
+                                className="attack"
+                                onClick={() => {
+                                  send({ type: 'attack', id: ally.id, pvp: true })
+                                  P('')
+                                }}
+                              >
+                                <Swords />
+                                {m.zone === 17 ? '상대 길드 공격' : '공격하기 · 시민 선공 시 현상금 부과'}
+                              </button>
+                            )}
+                          </section>
+                        </div>
+                      </>
+                    ))}
+                </>,
+              )
             )}
           </article>
         </div>

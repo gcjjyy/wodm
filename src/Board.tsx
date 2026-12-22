@@ -17,6 +17,7 @@ import { channels, reasons, validField } from '../shared/field'
 import { jobs, zones } from '../shared/catalog'
 import { distance } from '../shared/physics'
 import type { Cmd, Entity, View } from '../shared/protocol'
+import { useFresh } from './Window'
 import './board.css'
 
 type Props = { view: View; send: (cmd: Cmd) => void; close: () => void }
@@ -31,10 +32,10 @@ const outgoing = (v: View) =>
       ? '채팅 제한이 ' + muted(v) + '분 뒤 끝납니다.'
       : ''
 function Notice({ view: v }: { view: View }) {
-  const last = v.messages.at(-1)
+  const last = useFresh(v)
   return (
     <div className="boardNotice" role="status">
-      {outgoing(v) || (last && !last.includes(' › ') ? last : '')}
+      {outgoing(v) || last}
     </div>
   )
 }
@@ -79,8 +80,8 @@ function Speak({
           </div>
           <small>
             {channel === 0
-              ? zones[v.me.zone] + '에 있는 수장원에게만 보입니다.'
-              : '모든 지역의 수장원에게 보입니다.'}
+              ? zones[v.me.zone] + '에 있는 플레이어에게만 보입니다.'
+              : '모든 지역의 플레이어에게 보입니다.'}
           </small>
         </>
       )}
@@ -494,9 +495,8 @@ export function Board(props: Props) {
   const person = nearby.find((q) => q.id === selected)
   return (
     <section className="board">
-      <h2>수장원 게시판</h2>
       <nav className="boardChoices">
-        {['모집', '채팅', '주변 ' + nearby.length].map((name, i) => (
+        {['파티 모집', '채팅', '주변 사람 ' + nearby.length].map((name, i) => (
           <button key={i} aria-pressed={i === tab} onClick={() => go(i)}>
             {name}
           </button>
@@ -513,12 +513,12 @@ export function Board(props: Props) {
         <>
           <div className="boardRow">
             <b>{zones[v.me.zone]}</b>
-            <small>쓰러진 수장원부터 표시합니다.</small>
+            <small>쓰러진 플레이어부터 표시합니다.</small>
           </div>
           {!nearby.length && (
             <div className="boardEmpty">
               <Users />
-              주변 수장원이 없습니다.
+              주변 플레이어가 없습니다.
             </div>
           )}
           <div className="boardRoster">

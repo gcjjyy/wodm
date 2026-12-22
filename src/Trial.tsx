@@ -298,7 +298,6 @@ export default function Trial(props: Props) {
   const board = s && trialBoard(s.seed)
   return (
     <section className="trial">
-      <h2>삭제국 재판</h2>
       <div className="trialRow trialPhase">
         <code>OLDDOS.BBS</code>
         <span>{s ? steps[s.stage] : '시즌 ' + trialSeason(now) + ' · 한 칸의 자비'}</span>

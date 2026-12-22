@@ -1,3 +1,4 @@
+import { More } from './Window'
 import { Landmark } from 'lucide-react'
 import { routes, voteLimit } from '../shared/exhibit'
 import type { Cmd, View } from '../shared/protocol'
@@ -22,7 +23,7 @@ export default function Exhibit({ view, send }: { view: View; send: (cmd: Cmd) =
       <div className="exLead">
         <strong>
           <Landmark />
-          공동 전시
+          다음 주에 열릴 길 투표
         </strong>
         <small>다음 집계 {closing} 월요일 05시 · 한국 시간</small>
       </div>
@@ -31,7 +32,7 @@ export default function Exhibit({ view, send }: { view: View; send: (cmd: Cmd) =
         <span>{route.place} 및 연결 던전 사냥 경험치 +10%</span>
       </div>
       <div className="exLead">
-        <b>다음 주 열릴 길</b>
+        <b>어느 길을 열까요?</b>
         <small>
           남은 표 {left} / {voteLimit} · 광석 {me.ore}개
         </small>
@@ -53,10 +54,12 @@ export default function Exhibit({ view, send }: { view: View; send: (cmd: Cmd) =
           )}
         </div>
       ))}
-      <p>
-        광석 1개당 1표, 계정당 매주 3표까지입니다. 동률이면 가장 오래 닫힌 길을 열고, 투표가 없으면 순서대로
-        엽니다.
-      </p>
+      <More label="투표 규칙">
+        <p>
+          광석 1개당 1표, 계정당 매주 3표까지입니다. 동률이면 가장 오래 닫힌 길을 열고, 투표가 없으면 순서대로
+          엽니다.
+        </p>
+      </More>
       {blocked && <div className="exWarn">{blocked}</div>}
       <div className="exLead">
         <b>이번 주 기증 명판</b>

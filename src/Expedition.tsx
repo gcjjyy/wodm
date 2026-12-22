@@ -8,7 +8,6 @@ import {
   Compass,
   Disc3,
   Flame,
-  Landmark,
   LockKeyhole,
   MessageCircle,
   ScrollText,
@@ -42,12 +41,12 @@ type Props = {
   gallery?: boolean
   initialArea?: number
   meet?: (i: number) => void
+  read?: (i: number) => void
 }
 type Detail = { me: Self; index: number; send: Props['send']; go: (zone: number) => void }
 const tabs = [
   { name: '지역 의뢰', icon: ScrollText },
-  { name: '인물 외전', icon: Users },
-  { name: '전시실', icon: Landmark },
+  { name: '주민 이야기', icon: Users },
 ]
 
 function Task({
@@ -269,7 +268,7 @@ function Gallery({ me, open }: { me: Self; open: (i: number) => void }) {
   return (
     <>
       <div className="qHead">
-        <strong>{me.name}의 전시실</strong>
+        <strong>내가 되찾은 전시품</strong>
         <small>{complete} / 8점 복원</small>
       </div>
       <p>
@@ -313,9 +312,10 @@ export default function Expedition({
   gallery,
   initialArea,
   meet,
+  read,
 }: Props) {
   const me = view.me
-  const [tab, change] = useState(gallery ? 2 : initialNpc != null ? 1 : 0)
+  const [tab, change] = useState(initialNpc != null ? 1 : 0)
   const [area, pick] = useState(() => {
     if (initialArea !== undefined) return initialArea
     const here = areaIndex(me.zone)
@@ -350,26 +350,23 @@ export default function Expedition({
   const stories = episodes.filter((_, i) => !!me.quests?.decisions[i]).length
   return (
     <div className="expedition">
-      <h2>의뢰 수첩</h2>
-      <div className="qTabs">
-        {tabs.map(({ name, icon: Icon }, i) => (
-          <button key={name} aria-pressed={tab === i} onClick={() => change(i)}>
-            <Icon />
-            {name}
-          </button>
-        ))}
-      </div>
-      {tab === 2 ? (
-        <>
+      {!gallery && (
+        <div className="qTabs">
+          {tabs.map(({ name, icon: Icon }, i) => (
+            <button key={name} aria-pressed={tab === i} onClick={() => change(i)}>
+              <Icon />
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {gallery ? (
+        <div className="cols wideLeft">
+          <section>
+            <Gallery me={me} open={(i) => read?.(i)} />
+          </section>
           <Exhibit view={view} send={send} />
-          <Gallery
-            me={me}
-            open={(i) => {
-              pick(i)
-              change(0)
-            }}
-          />
-        </>
+        </div>
       ) : (
         <div className="qBody">
           <div className="qIndex">

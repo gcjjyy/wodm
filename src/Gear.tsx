@@ -5,7 +5,6 @@ import {
   Backpack,
   Box,
   CircleDot,
-  Coins,
   Footprints,
   Gem,
   Hand,
@@ -59,6 +58,7 @@ import {
   type GearState,
   type Spec,
 } from '../shared/gear'
+import { useFresh } from './Window'
 import './gear.css'
 import { zones } from '../shared/catalog'
 type Source = (zone: number, spec: number, mat: number) => void
@@ -67,7 +67,7 @@ type Props = { personal?: boolean; source: Source; resume?: number; view: View; 
 type Action<T> = T extends GearCmd ? Omit<T, 'type' | 'rev'> : never
 type Context = { source: Source; view: View; s: GearState; act: (what: Action<GearCmd>) => void }
 const icons = [Sword, Shield, HardHat, Shirt, Hand, Footprints, Gem, CircleDot, CircleDot, Backpack]
-const tabs = ['장비', '제작', '생활', '창고', '개인 상점', '복원']
+const tabs = ['내 장비', '만들기', '재료 가공', '창고', '개인 상점', '복원']
 const tabIcons = [Backpack, Anvil, Wrench, Box, Store, Archive]
 const coins = (n: number) => n.toLocaleString('ko-KR') + ' Cr'
 const fmt = (n: number) => +n.toFixed(2)
@@ -437,7 +437,7 @@ function Loadout(ctx: Context & { choose: (spec: number) => void }) {
       <section>
         <div className="gearLine">
           <b>착용 장비</b>
-          <small>빈칸을 누르면 제작실로 이동합니다.</small>
+          <small>빈칸을 누르면 만들 수 있는 장비가 나옵니다.</small>
         </div>
         <div className="gearWear">
           {slotNames.map((label, slot) => {
@@ -950,6 +950,7 @@ function Stalls({ s, view: { me, now, stalls = [] }, act }: Context) {
 }
 
 export default function Gear({ view, send, source, resume, personal }: Props) {
+  const fresh = useFresh(view)
   const me = view.me,
     s = me.gear ?? blankGear()
   const [tab, show] = useState(personal ? 4 : resume === undefined ? 0 : 1)
@@ -970,33 +971,31 @@ export default function Gear({ view, send, source, resume, personal }: Props) {
   }, [pending, s])
   return (
     <div className="gearDesk">
-      <div className="gearTop">
-        <h2>장비 공방</h2>
-        <span>
-          <Coins />
-          {coins(me.credits)}
-        </span>
-      </div>
       <div className="gearLine">
-        <small>
-          위력 +{fmt(bonus.power)} · 방어 {bonus.armor >= 0 ? '+' : ''}
-          {fmt(bonus.armor)}
-        </small>
+        {!personal && (
+          <small>
+            장비로 오른 공격력 +{fmt(bonus.power)}, 방어력 {bonus.armor >= 0 ? '+' : ''}
+            {fmt(bonus.armor)}
+          </small>
+        )}
         <small>
           가방 {slots.bag}/{slots.capacity} · 창고 {slots.storage}/80
         </small>
       </div>
-      <nav>
-        {tabs.map((t, i) => {
-          const I = tabIcons[i]
-          return (
-            <button key={t} aria-pressed={tab === i} onClick={() => show(i)}>
-              <I />
-              {t}
-            </button>
-          )
-        })}
-      </nav>
+      {!personal && (
+        <nav>
+          {tabs.map((t, i) => {
+            if (i === 4) return null
+            const I = tabIcons[i]
+            return (
+              <button key={t} aria-pressed={tab === i} onClick={() => show(i)}>
+                <I />
+                {t}
+              </button>
+            )
+          })}
+        </nav>
+      )}
       {me.zone !== 0 && tab !== 5 ? (
         <button className="gearCommit" onClick={() => send({ type: 'travel', zone: 0 })}>
           중앙홀로 돌아가 장비 관리
@@ -1032,7 +1031,7 @@ export default function Gear({ view, send, source, resume, personal }: Props) {
         </div>
       )}
       <div className="gearToast" role="status">
-        {view.messages.at(-1) ?? '장비를 고르면 능력과 작업 목록이 표시됩니다.'}
+        {fresh ?? (personal ? '' : '장비를 고르면 능력과 작업 목록이 표시됩니다.')}
       </div>
     </div>
   )

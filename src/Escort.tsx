@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { escortDistance, escortSeconds, escortWindow, maxEscortFee } from '../shared/escort'
 import type { Cmd, View } from '../shared/protocol'
+import { More } from './Window'
 import './escort.css'
 
 export function EscortStatus({ view, open }: { view: View; open: () => void }) {
@@ -51,7 +52,6 @@ export default function Escort({
   }
   return (
     <section className="escorts">
-      <h2>청색 디스켓 호위</h2>
       {c ? (
         <>
           <div className="esPaper">
@@ -129,11 +129,13 @@ export default function Escort({
         </>
       ) : me.zone !== 3 || !me.carrying ? (
         <div className="esPaper">
-          <b>사슬 늪 · 북쪽에서 남쪽으로</b>
-          <p>
-            북쪽의 청색 디스켓을 주우면 호위를 의뢰할 수 있습니다. 호위하려면 운반자 근처에서 요청을
-            기다리세요.
-          </p>
+          <b>사슬 늪에서 디스켓을 옮기는 일입니다</b>
+          <ol className="steps">
+            <li>사슬 늪 북쪽에서 청색 디스켓을 줍습니다.</li>
+            <li>근처 사람에게 호위를 부탁합니다. 호위비는 직접 정합니다.</li>
+            <li>함께 남쪽 검수대까지 걸어가 반납하면 호위비가 전달됩니다.</li>
+          </ol>
+          <p>호위를 맡고 싶다면 디스켓을 든 사람 근처에서 요청을 기다리세요.</p>
         </div>
       ) : (
         <>
@@ -145,7 +147,7 @@ export default function Escort({
                 <span>{Math.ceil(q.distance)}m</span>
               </button>
             ))}
-            {!candidates.length && <p>주변에 호위를 요청할 수장원이 없습니다.</p>}
+            {!candidates.length && <p>주변에 호위를 요청할 플레이어가 없습니다.</p>}
           </div>
           <label>
             호위비 · 보유 {me.credits} 크레딧
@@ -169,14 +171,16 @@ export default function Escort({
           </button>
         </>
       )}
-      <small className="esRules">
-        요청 시 호위비를 맡깁니다. 60초 안에 수락하면 15분간 계약이 유지됩니다. 검수 직전 {escortWindow}초 중{' '}
-        {escortSeconds}초 이상 {escortDistance}m 안에서 동행하고 검수할 때도 곁에 있어야 지급됩니다.
-      </small>
-      <small className="esRules">
-        사망, 접속 종료, 지역 이탈, 디스켓 분실, 계약 만료 또는 서로 공격하면 운반자에게 전액 환불됩니다.
-        호위자가 운반자를 공격하면 범죄로 처리됩니다.
-      </small>
+      <More label="호위비 지급 규칙">
+        <small className="esRules">
+          요청 시 호위비를 맡깁니다. 60초 안에 수락하면 15분간 계약이 유지됩니다. 검수 직전 {escortWindow}초
+          중 {escortSeconds}초 이상 {escortDistance}m 안에서 동행하고 검수할 때도 곁에 있어야 지급됩니다.
+        </small>
+        <small className="esRules">
+          사망, 접속 종료, 지역 이탈, 디스켓 분실, 계약 만료 또는 서로 공격하면 운반자에게 전액 환불됩니다.
+          호위자가 운반자를 공격하면 범죄로 처리됩니다.
+        </small>
+      </More>
       {notice?.startsWith('[호위]') && (
         <div role="status" className="esNotice">
           {notice.slice(4)}

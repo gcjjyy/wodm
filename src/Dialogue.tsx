@@ -15,6 +15,7 @@ import {
 import { villager, civicRole, actor, animate } from './actors'
 import { renderer, fit, dispose, sun } from './visual'
 import { chapters, conversation, residents, guide, type Action } from './guide'
+import { Portrait } from './Creator'
 import { npcs, zones, isPvP } from '../shared/catalog'
 import { areas, countExhibits, hasExhibit, episodes, namedReady, progress } from '../shared/expedition'
 import type { Cmd, View } from '../shared/protocol'
@@ -141,7 +142,7 @@ export function Dialogue({ index: i, view, act, send }: Controls & { index: numb
               {dispatches[m.mail?.step ?? 0]?.npc === i && mailOpen(m, m.mail?.step ?? 0) && (
                 <button className="mail" onClick={() => act('outbox')}>
                   <Disc3 />
-                  미발송 편지 · {dispatches[m.mail?.step ?? 0].title}
+                  편지 의뢰 · {dispatches[m.mail?.step ?? 0].title}
                   <ArrowRight />
                 </button>
               )}
@@ -193,24 +194,6 @@ export function People({ view: v, act }: Controls) {
   const m = v.me
   return (
     <>
-      <h2>주민 찾기</h2>
-      {m.zone === 0 && (
-        <div className="districts">
-          {(
-            [
-              ['서쪽 장터', '물약 구매', 'shop'],
-              ['박물관 광장', '전시와 기증', 'gallery'],
-              ['동쪽 공방', '장비와 창고', 'gear'],
-            ] as const
-          ).map(([area, label, a]) => (
-            <button key={a} onClick={() => act(a)}>
-              <small>{area}</small>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      {!m.zone && <button onClick={() => act('booth')}>서쪽 장터 · 시간제 노점 영업 안내</button>}
       <div className="people">
         {npcs
           .map((n, i) => ({ n, i }))
@@ -219,18 +202,45 @@ export function People({ view: v, act }: Controls) {
             const here = n.zone === m.zone
             return (
               <button key={n.name} onClick={() => act(`npc:${i}`)}>
+                <i className="peopleFace">
+                  <Portrait race={residents[i].race} />
+                </i>
                 <span>
-                  <strong>{n.name}</strong> {namedReady(m, i) && <Star />}
-                  <small>{residents[i].work}</small>
+                  <strong>
+                    {residents[i].work} {namedReady(m, i) && <Star />}
+                  </strong>
+                  <small>
+                    {n.role} {n.name}
+                  </small>
                 </span>
                 <span className={here ? 'near' : isPvP(n.zone) ? 'danger' : ''}>
-                  {here ? '대화하기' : zones[n.zone] + (isPvP(n.zone) ? ' · PvP' : ' 이동')}
+                  {here ? '대화하기' : zones[n.zone] + (isPvP(n.zone) ? ' (PvP)' : '')}
                   <ChevronRight />
                 </span>
               </button>
             )
           })}
       </div>
+      {m.zone === 0 && (
+        <>
+          <h3>마을에서 할 수 있는 일</h3>
+          <div className="districts">
+            {(
+              [
+                ['서쪽 장터', '물약 구매', 'shop'],
+                ['서쪽 장터', '시간 노점', 'booth'],
+                ['박물관 광장', '전시와 기증', 'gallery'],
+                ['동쪽 공방', '장비와 창고', 'gear'],
+              ] as const
+            ).map(([area, label, a]) => (
+              <button key={a} onClick={() => act(a)}>
+                {label}
+                <small>{area}</small>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </>
   )
 }
@@ -304,13 +314,6 @@ export function Archive({ view: v, act, initial }: Controls & { initial?: number
           : a.dungeon + ' 입장'
   return (
     <section className="archive">
-      <header>
-        <img alt="도스박물관" src="/olddos.png" />
-        <div>
-          <code>OLDDOS.BBS</code>
-          <h2>사라진 여덟 이름</h2>
-        </div>
-      </header>
       <div className="archiveTabs">
         {areas.map((r, i) => (
           <button
@@ -319,50 +322,53 @@ export function Archive({ view: v, act, initial }: Controls & { initial?: number
             aria-pressed={i === index}
             onClick={() => pick(i)}
           >
-            {hasExhibit(m, i) ? <Check /> : i + 1}
+            {hasExhibit(m, i) ? <Check /> : <b>{i + 1}</b>}
+            <span>{chapters[i][0]}</span>
           </button>
         ))}
       </div>
-      <small>
-        {index + 1}장 · {file}　/　{a.name}
-      </small>
-      <h3>{title}</h3>
-      <p>{intro}</p>
-      {done ? (
-        <>
-          <blockquote>
-            <b>보낸 이　{letters[index][0]}</b>
-            {letters[index][1]}
-          </blockquote>
-          <p>{a.story}</p>
-        </>
-      ) : (
-        <div className="unread">
-          <LockKeyhole />
-          {a.exhibit} 전시 후 편지가 열립니다.
-        </div>
-      )}
-      {done ? (
-        index === 7 ? (
-          <button className="gold" onClick={() => act('trial')}>
-            삭제국 재판 <ArrowRight />
-          </button>
+      <div className="archivePage">
+        <small>
+          {index + 1}장 · {file}　/　{a.name}
+        </small>
+        <h3>{title}</h3>
+        <p>{intro}</p>
+        {done ? (
+          <>
+            <blockquote>
+              <b>보낸 이　{letters[index][0]}</b>
+              {letters[index][1]}
+            </blockquote>
+            <p>{a.story}</p>
+          </>
         ) : (
-          <button className="gold" onClick={() => pick(index + 1)}>
-            다음 장 · {chapters[index + 1][0]}
+          <div className="unread">
+            <LockKeyhole />
+            {a.exhibit} 전시 후 편지가 열립니다.
+          </div>
+        )}
+        {done ? (
+          index === 7 ? (
+            <button className="gold" onClick={() => act('trial')}>
+              삭제국 재판 <ArrowRight />
+            </button>
+          ) : (
+            <button className="gold" onClick={() => pick(index + 1)}>
+              다음 장 · {chapters[index + 1][0]}
+              <ArrowRight />
+            </button>
+          )
+        ) : (
+          <button className="gold" onClick={() => act(go)}>
+            {verb}
             <ArrowRight />
           </button>
-        )
-      ) : (
-        <button className="gold" onClick={() => act(go)}>
-          {verb}
-          <ArrowRight />
+        )}
+        <button className="mailLink" onClick={() => act('outbox')}>
+          편지 의뢰 {m.mail?.step ?? 0}/9 <ArrowRight />
         </button>
-      )}
-      <button className="mailLink" onClick={() => act('outbox')}>
-        미발송 편지 · 아홉 번째 발신인　{m.mail?.step ?? 0}/9 <ArrowRight />
-      </button>
-      <small className="archiveCount">복원한 편지 {countExhibits(m)} / 8</small>
+        <small className="archiveCount">찾은 편지 {countExhibits(m)} / 8</small>
+      </div>
     </section>
   )
 }

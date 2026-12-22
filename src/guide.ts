@@ -164,6 +164,7 @@ export type Action =
   | 'help'
   | 'menu'
   | 'siege'
+  | 'personal'
   | `npc:${number}`
   | `go:${number}`
   | `clue:${number}`

@@ -16,13 +16,13 @@ import {
   Check,
   Keyboard,
   ArrowLeft,
-  Crosshair,
 } from 'lucide-react'
 import { jobs, racial, races, type Skill } from '../shared/catalog'
 import { availableKeys, defaultKeys, rebind, skillKey } from '../shared/skillKeys'
 import type { Cmd, Self, View } from '../shared/protocol'
 import { emblems } from './Creator'
 import { gearSkill } from '../shared/gear'
+import { More } from './Window'
 import ResourceOrb from './ResourceOrb'
 
 const icons = {
@@ -93,7 +93,7 @@ export function SkillBook({ view: v, send, trigger }: CombatProps & { send: (cmd
       Icon = icons[s.kind]
     return (
       <section className="skillBook keyEditor">
-        <h2>단축키 변경</h2>
+        <h3>단축키 변경</h3>
         <div className="keyFocus">
           <span className={'skillArt ' + color(editing)}>
             <Icon />
@@ -129,16 +129,6 @@ export function SkillBook({ view: v, send, trigger }: CombatProps & { send: (cmd
   }
   return (
     <section className="skillBook">
-      <h2>
-        기술 · 단축키 <small>{jobs[m.job].name}</small>
-      </h2>
-      <div className="skillIntro">
-        <Crosshair />
-        <span>
-          ‘사용’이나 단축키로 이동 중에도 기술을 씁니다. 공격은 선택한 적을, 표적이 없으면 가까운 몬스터를
-          노립니다. 파티원 이름을 누르면 동료를 회복할 수 있습니다. 광역기는 Shift와 단축키로 지면 조준합니다.
-        </span>
-      </div>
       <div className="keyTools">
         <span role="status">
           {pending ? (
@@ -152,8 +142,7 @@ export function SkillBook({ view: v, send, trigger }: CombatProps & { send: (cmd
             )
           ) : (
             <>
-              <Keyboard />
-              ‘변경’을 누른 뒤 새 키를 선택하세요.
+              <Keyboard />키 모양을 누르면 단축키를 바꿀 수 있습니다.
             </>
           )}
         </span>
@@ -162,57 +151,69 @@ export function SkillBook({ view: v, send, trigger }: CombatProps & { send: (cmd
           기본값 복원
         </button>
       </div>
-      {list.map((s, i) => {
-        const Icon = icons[s.kind],
-          locked = m.level < s.level,
-          cd = cooldown(v, i)
-        return (
-          <div key={s.name} className={'skillEntry' + (locked ? ' future' : '')}>
-            <span className={'skillArt ' + color(i)}>
-              <Icon />
-            </span>
-            <div className="skillDetails">
-              <strong>
-                {s.name}{' '}
-                <small>
-                  {i === 6 ? races[m.race].name + ' 전용 · ' : ''}
-                  {targetText(s)}
-                </small>
-              </strong>
-              <span>{s.desc}</span>
-              <small>{cost(s)}</small>
-              {s.kind === 'aoe' && !locked && (
-                <button className="pointAim" onClick={() => trigger(i, true)}>
-                  지면 조준
-                </button>
-              )}
+      <div className="skillGrid">
+        {list.map((s, i) => {
+          const Icon = icons[s.kind],
+            locked = m.level < s.level,
+            cd = cooldown(v, i)
+          return (
+            <div key={s.name} className={'skillEntry' + (locked ? ' future' : '')}>
+              <span className={'skillArt ' + color(i)}>
+                <Icon />
+              </span>
+              <div className="skillDetails">
+                <strong>
+                  {s.name}{' '}
+                  <small>
+                    {i === 6 ? races[m.race].name + ' 전용 · ' : ''}
+                    {targetText(s)}
+                  </small>
+                </strong>
+                <span>{s.desc}</span>
+                <small>{cost(s)}</small>
+                {s.kind === 'aoe' && !locked && (
+                  <button className="pointAim" onClick={() => trigger(i, true)}>
+                    바닥 골라 쓰기
+                  </button>
+                )}
+              </div>
+              <button className="keyEdit" aria-label={s.name + ' 단축키 변경'} onClick={() => edit(i)}>
+                <kbd>{keys[i]}</kbd>
+                <small>변경</small>
+              </button>
+              <button
+                className="trySkill"
+                aria-label={s.name + ' 사용'}
+                disabled={locked || !!cd || m.mp < s.mp}
+                onClick={() => trigger(i)}
+              >
+                {locked ? (
+                  <>
+                    <LockKeyhole />
+                    Lv.{s.level}
+                  </>
+                ) : cd ? (
+                  cd + '초'
+                ) : m.mp < s.mp ? (
+                  'MP 부족'
+                ) : (
+                  '사용'
+                )}
+              </button>
             </div>
-            <button className="keyEdit" aria-label={s.name + ' 단축키 변경'} onClick={() => edit(i)}>
-              <kbd>{keys[i]}</kbd>
-              <small>변경</small>
-            </button>
-            <button
-              className="trySkill"
-              aria-label={s.name + ' 사용'}
-              disabled={locked || !!cd || m.mp < s.mp}
-              onClick={() => trigger(i)}
-            >
-              {locked ? (
-                <>
-                  <LockKeyhole />
-                  Lv.{s.level}
-                </>
-              ) : cd ? (
-                cd + '초'
-              ) : m.mp < s.mp ? (
-                'MP 부족'
-              ) : (
-                '사용'
-              )}
-            </button>
-          </div>
-        )
-      })}
+          )
+        })}
+      </div>
+      <More label="기술 사용법">
+        <p>
+          단축키를 누르면 선택한 적에게, 선택한 적이 없으면 가까운 몬스터에게 씁니다. 걸으면서도 쓸 수
+          있습니다.
+        </p>
+        <p>
+          파티원 이름을 누르면 동료를 회복할 수 있습니다. 넓은 범위 기술은 Shift와 단축키를 함께 누르면 바닥을
+          골라 쓸 수 있습니다.
+        </p>
+      </More>
     </section>
   )
 }

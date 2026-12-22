@@ -342,7 +342,7 @@ export function Booth({
     bought = !!((campState(b, v.now).bought ?? 0) & rate.slot)
   return (
     <section className="campPanel">
-      <h2>서쪽 장터 · 시간제 노점</h2>
+      <h3>중앙홀 서쪽 장터에서 엽니다</h3>
       <small>한국 시간 {rate.clock} · 영업 시간마다 1회 구매</small>
       <p>
         06:00 – 12:00　광석 3개 · 36 Cr
@@ -366,7 +366,7 @@ export function Booth({
             {bought ? '이번 영업 구매 완료' : rate.label + ' 구매 · ' + rate.price + ' Cr'}
           </button>
         ))}
-      <p>수장원이 직접 올린 물건과 제작 의뢰는 개인 상점에 있습니다.</p>
+      <p>플레이어가 직접 올린 물건과 제작 의뢰는 개인 상점에 있습니다.</p>
       <button onClick={personal}>개인 상점 열기</button>
     </section>
   )
